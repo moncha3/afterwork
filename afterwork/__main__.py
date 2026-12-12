@@ -14,7 +14,7 @@ from .run import run
 
 def parser():
     p = argparse.ArgumentParser(
-        prog="afterwork", description="每个任务一份独立空间。只收拾自己创建的文件。"
+        prog="afterwork", description="收工时核对项目副本、暂存可恢复的原件，或管理独立任务。"
     )
     p.add_argument("--home", type=Path, help="项目之外的私有任务库，也可设 AFTERWORK_HOME")
     p.add_argument("--version", action="version", version=__version__)
@@ -62,6 +62,14 @@ def parser():
     s.add_argument("--open", action="store_true")
     s = sub.add_parser("demo", help="实际运行离线样例")
     s.add_argument("--open", action="store_true", help="打开本次收工结果")
+    t = sub.add_parser("tidy", help="核对已有副本或带标记缓存，默认只预演")
+    t.add_argument("path", nargs="?", help="项目内一份文件或目录的相对路径")
+    t.add_argument("--project", type=Path, default=Path.cwd())
+    t.add_argument("--all", action="store_true", help="扫描时显示全部重复组，默认显示前 12 组")
+    t.add_argument("--parked", action="store_true", help="列出本项目仍可恢复的暂存项")
+    t.add_argument("--against", type=Path, help="核对用的保留文件或原版目录")
+    t.add_argument("--apply", metavar="TOKEN", help="仅执行同一预演")
+    sub.add_parser("undo", help="按编号原位恢复，不覆盖新文件").add_argument("key")
     library.options(sub)
     desk.register(sub)
     return p
@@ -122,6 +130,26 @@ def command(o):
     if o.op == "library":
         return library.run(o)
     home = jobs.home_dir(o.home)
+    if o.op in ("tidy", "undo"):
+        from .tidy import inspect_project, parked, tidy, undo
+
+        if o.op == "undo":
+            return undo(home, o.key)
+        if o.all and (o.path is not None or o.parked):
+            raise jobs.Problem("--all 仅用于只读扫描")
+        if o.parked:
+            if o.path is not None or o.apply is not None or o.against is not None:
+                raise jobs.Problem("--parked 只列暂存项")
+            return parked(home, o.project)
+        if o.path is None:
+            if o.apply is not None or o.against is not None:
+                raise jobs.Problem("请点名要整理的相对路径")
+            scan = inspect_project(home, o.project)
+            if not o.all and scan["duplicate_groups"] > 12:
+                scan["duplicates"] = scan["duplicates"][:12]
+                scan["notice"] += " 仅显示前 12 组，使用 --all 查看全部。"
+            return scan
+        return tidy(home, o.project, o.path, o.against, o.apply)
     if o.op in desk.COMMANDS:
         return desk.run(home, o)
     if o.op == "menu":

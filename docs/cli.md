@@ -2,6 +2,28 @@
 
 Run `./aw` in a source checkout, or use the absolute path to the standalone Python executable from a release. Use a trusted macOS or Linux filesystem that supports hard links and file locks.
 
+## Existing projects
+
+Use a quiet, trusted local project. Start at its root, or pass `--project DIR` to each `tidy` command. The candidate is relative to this root. A relative keeper (`--against`) is resolved from your shell's working directory and can be outside the project. If you set `--home`, place it before each command, including `undo`. Use a private directory outside the project on the same volume.
+
+```sh
+AW=/absolute/path/to/afterwork/aw
+"$AW" tidy
+"$AW" tidy test-export --against delivery
+# Read the preview and replace TOKEN with its token before continuing.
+"$AW" tidy test-export --against delivery --apply TOKEN
+"$AW" tidy --parked
+# Replace KEY with the undo field from the receipt.
+"$AW" undo KEY
+```
+
+- **Discovery** groups nonempty regular files by size, execution bits and SHA-256. It lists up to 12 groups ranked by duplicate bytes. Use `tidy --all` for the rest. It skips links, nested checkouts, selected private paths, dependency trees and the contents of marked caches. Tracked duplicates can appear here.
+- **Preview** requires one file or a whole directory. The keeper can have extra files. Each candidate entry, including hidden files and empty directories, needs a counterpart. A mismatch, special file, hard link, nested repository, tracked path or detected incoming reference stops the operation. Git projects need Git installed. The comparison checks file contents and executable bits. It does not establish equal ownership metadata, ACLs, extended attributes or purpose.
+- **Cache exception** uses `"$AW" tidy path/to/cache` without a keeper. A directory must have the CACHEDIR.TAG signature. A cache may contain symlinks, which move with it without dereferencing. Confirm that you can rebuild it, especially offline. Never assume a cache name or an ignore rule makes it disposable.
+- **Limits** include 60,000 entries, 4 GiB of candidate content, 128 MiB of reference text and 16 MiB per text file. Reference checks look for symlinks and common literal paths in the remaining project. They can both miss dependencies and block unrelated mentions. Computed paths, binary data, external users, excluded directories, private files and unrecognized formats can escape inspection. Stop concurrent writers first. Then run your normal build or open the deliverable after each move.
+- **Apply** repeats the review and checks the token. The token detects stale evidence and confers no permission. A receipt is written first. Moving requires an exclusive same-volume rename on macOS or Linux. If a post-move check fails, Afterwork attempts to move the original back without overwriting a new file.
+- **Recovery** uses the original project directory and an unoccupied path with an existing parent. A changed original or a replaced project stops automatic recovery. If a command was interrupted, check `tidy --parked` and the private store's `tidy/KEY/original` and `receipt.json` before doing anything else. Receipts are local and unencrypted. `gc` does not purge parked originals. There is no automatic expiration or permanent delete in this workflow.
+
 ## Task files
 
 From a real project directory, launch a tool with `afterwork run --plain -- your-command`. It sees its ordinary working directory, a per-job TMPDIR and AFTERWORK_* variables. The wrapper is not a sandbox. It cannot force a child to use these paths. Plain mode only sets the environment. The bare `pi` and `claude` commands without `--plain` can receive an additional prompt. Codex CLI and other clients get the environment only.

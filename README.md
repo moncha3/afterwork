@@ -1,22 +1,35 @@
 # Afterwork
 
-[简体中文](README.zh-CN.md) · [Quick start](#try-a-handoff) · [Read-only MCP](#give-an-agent-the-same-evidence) · [Contributing](CONTRIBUTING.md)
+[简体中文](README.zh-CN.md) · [Quick start](#try-a-cleanup) · [Read-only MCP](#give-an-agent-the-same-evidence) · [Contributing](CONTRIBUTING.md)
 
-**Leave the next agent a working project, the decisions behind it, and a way to check the originals.**
+**Clean up after AI work, one verified copy at a time.**
 
-A designer removed a countdown from a passenger poster. The dispatcher still needs one on the live board. A discarded route map contributed the curve of the boat's wake. A single “don't use countdowns” rule would lose the distinction. Deleting the map would erase the reference.
+An agent unpacked a release to test it. The test folder looks disposable. But someone left a review in a hidden file, or a launch script still reads one of its assets. Afterwork checks a folder against the copy you want to keep, looks for references, and stops when the evidence disagrees. You can undo a move even if the other copy disappears.
 
-Afterwork gives humans an offline reader and agents a small CLI or MCP interface to the same material. It also manages the scratch files that cooperating tools create while working. Everything runs locally with the Python standard library.
+## Try a cleanup
 
-![Afterwork's offline reader showing a fictional ferry design, an exact review quote, the original artwork and linked notes](docs/studio.png)
-
-## Try a handoff
-
-On macOS or Linux with Python 3.9 or newer, run these commands from a checkout. No API key, background service or package installation is needed.
+Use Python 3.9+ on macOS or Linux. The CLI runs locally using the standard library. No account, model or installation is required.
 
 ```sh
 git clone https://github.com/moncha3/afterwork.git
 cd afterwork
+python3 -B examples/tidy.py
+./aw tidy --project /path/to/project
+```
+
+The demo creates a temporary project, adds a hidden note after preview, checks that the move is blocked, then demonstrates a successful move and recovery. Replace the last path with your project to scan it read-only.
+
+- **Inspect.** Duplicate groups and tagged caches are leads. Afterwork never chooses which copy to keep.
+- **Review one path.** From your project root, use `/path/to/aw tidy test-export --against delivery`. Every file in the candidate must match by relative path, SHA-256 and executable bits. Tracked files and detected references stop the move.
+- **Park and undo.** Review the result. Repeat the same command with `--apply TOKEN` to move the original into a private store on the same volume. Run your normal checks. Use `tidy --parked` to find its key and `undo KEY` to put it back. This keeps the original bytes on disk.
+
+[Detailed commands, cache policy and blind spots](docs/cli.md#existing-projects)
+
+## Try a handoff
+
+Already using Markdown to explain why a version was kept? The optional offline reader bundles linked pages with their original images. In this fictional example, a dispatcher needs a live countdown but a printed poster would go stale. Run these commands from the checkout.
+
+```sh
 ./aw library --project examples/studio --find countdown
 ./aw library --project examples/studio --to ferry-handoff
 ./aw library --verify ferry-handoff
@@ -25,6 +38,8 @@ cd afterwork
 Open `ferry-handoff/index.html`. Search for “countdown”, then follow the link to the illustration. The page works offline. Move the entire folder to another location, then run the last command with the new path. The sample includes three Markdown files, two images and a SHA-256 manifest. The original files under `files/` can be opened without Afterwork.
 
 Try this against a directory of linked Markdown notes you already own. Start with `./aw library --project /path/to/notes` to inspect the selection. It starts at README.md by default. Use `--entry review/index.md` for a different entry point. Editing the source and running the command again picks up changes. An exported copy stays fixed.
+
+![Offline reader showing the ferry design, review quote and original artwork](docs/studio.png)
 
 ## Give an agent the same evidence
 
@@ -64,6 +79,6 @@ For a standalone script, build a Python zipapp into a fresh file with `python3 -
 
 ## Boundaries
 
-Use a trusted local filesystem with hard links and real directories. Cleanup applies only to registered files created inside the task workspace. Project files are outside cleanup. Static checks have limits, including dynamic resource paths. Snapshots and exports are unencrypted. Review the file list and contents before sharing. Never publish a private store.
+Use a trusted local filesystem with hard links and real directories. Automatic job cleanup applies only to registered task files. Moving an existing project path requires a separate, explicit `tidy` preview and apply. Neither MCP server exposes that operation. Static checks have limits, including dynamic resource paths. Snapshots and exports are unencrypted. Review the file list and contents before sharing. Never publish a private store.
 
 This is an early release. [Run the tests](CONTRIBUTING.md) or [report a reproducible handoff failure](https://github.com/moncha3/afterwork/issues/new/choose). [MIT license](LICENSE).

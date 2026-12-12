@@ -7,6 +7,7 @@ Use macOS or Linux and Python 3.9+. Run these commands from the repository root.
 ```sh
 python3 -B -m unittest discover -s tests
 python3 -B examples/replay.py
+python3 -B examples/tidy.py
 python3 -B tools/build.py ./afterwork.pyz
 python3 -I -B ./afterwork.pyz library --project examples/studio --find countdown
 ```
