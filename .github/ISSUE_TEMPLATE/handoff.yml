@@ -1,0 +1,24 @@
+name: Handoff failure
+description: Report a lost reference, a surprising retrieval, or an unsafe cleanup proposal.
+title: "[Handoff] "
+body:
+  - type: markdown
+    attributes:
+      value: Use invented data. Do not post a real work directory, secrets or private conversations. For sensitive reports, see SECURITY.md.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did the next person or agent need to do?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal fictional example and commands
+      description: Include version, OS, Python version, CLI or MCP, expected files and actual result.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: What needed rework, and did recovery help?

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>项目手记 · 收工</title>
+<style>
+:root{--ink:#13353a;--rust:#a63b22;--hint:#506765;--line:#b5c0b9;--paper:#faf8ee;--font:Georgia,"Songti SC","Noto Serif CJK SC",serif;color:var(--ink);background:var(--paper);font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+*{box-sizing:border-box}body{margin:0 auto;width:min(1110px,90vw);padding-bottom:54px}header,.bar,.tabs,.times,.heading,footer,.tools{display:flex;align-items:center;gap:15px;flex-wrap:wrap}header,.bar,.times,.heading,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);height:78px;margin:0 0 40px}header b{display:flex;align-items:center;gap:10px;font:700 22px var(--font)}i{font-weight:400}small,p,footer{color:var(--hint)}small,footer{font-size:13px}
+h1,h2,h3,blockquote{font-family:var(--font);line-height:1.35;margin:0;overflow-wrap:anywhere}h1{font-size:clamp(33px,4.75vw,59px);letter-spacing:.04em}h2{font-size:clamp(25px,3vw,37px);letter-spacing:.03em}h3{font-size:21px}p{margin:.6em 0 1.3em;font-size:15px;max-width:56em}button,select,input{font:inherit;color:inherit;background:transparent;border:none;cursor:pointer;padding:0;max-width:100%}button,select{font-size:14px}select,input,.action{border:1px solid var(--line);border-radius:4px;padding:6px 12px;background:#fffdf6}input{cursor:text;font-size:14px;width:166px}button:hover,summary:hover,.tabs button[aria-pressed=true],.burn{color:var(--rust)}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #de8e53;outline-offset:3px}
+.tabs{gap:20px}.tabs button{padding:7px 0;border-bottom:2px solid transparent}.tabs button[aria-pressed=true]{border-color:currentColor;font-weight:650}.pair{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:5%;margin-top:20px;align-items:start}img{width:100%;display:block}figure{margin:0}
+#painting{aspect-ratio:31/15;object-fit:cover}#stamp{background:#b9492e;color:white;line-height:1.1;padding:6px 5px;font:16px/1.1 var(--font);transform:rotate(-3deg);border-radius:4px}#scene h1{display:flex;align-items:center;gap:17px}#scene .tabs{gap:18px}
+.times{margin:15px 0 10px;gap:6px}.times strong{font:clamp(29px,4.1vw,55px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.alignR{text-align:right}.times span{display:block;letter-spacing:.04em}.timebar{flex:1;display:flex;align-items:center;gap:12px;font-size:14px;margin:0 10px}.timebar:after,.timebar:before{content:"";height:1px;flex:1;background:var(--line)}#roll{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap;font-size:14px;color:var(--hint)}#phrase{font:18px var(--font);margin-left:auto;color:var(--ink)}#dayflag{font-size:14px;color:var(--rust);margin-right:6px}
+aside{border-top:1px solid var(--ink);padding-top:12px}aside h3{margin:10px 0}aside p{font-size:14px;margin:9px 0 15px}#score{font-size:14px}details{border-top:1px solid var(--line);margin-top:15px}summary{padding:11px 0;cursor:pointer;font-size:14px}pre,code,.mono{font:13px/1.7 ui-monospace,"SFMono-Regular",monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{margin:0 0 12px;max-height:320px;overflow:auto;padding:14px;background:#edeee6;border-radius:3px}section+section{margin-top:45px;border-top:1px solid var(--ink);padding-top:28px}#ledger{scroll-margin-top:22px}.notes{grid-template-columns:minmax(240px, .85fr) minmax(0,1.3fr);gap:5%}#list{border-top:1px solid var(--ink)}#list button{padding:13px 13px 13px 5px;display:block;text-align:left;width:100%;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#list button[aria-pressed=true]{background:#ebece1;box-shadow:inset 3px 0 var(--rust);padding-left:14px}#list span{display:block;color:var(--hint);font-size:12px;margin-bottom:4px}#list b{font:16px/1.6 var(--font)}
+#card{min-width:0}#status{color:var(--rust);font-size:14px}blockquote{font-size:clamp(20px,2vw,25px);margin:14px 0 12px;line-height:1.65;white-space:pre-wrap}blockquote:before{content:"「"}blockquote:after{content:"」"}#understood{overflow-wrap:anywhere}#lookup{display:flex;gap:7px;flex-wrap:wrap}#source{margin-top:10px}#raw{max-height:300px}#map{margin-bottom:12px}#card small{display:block;overflow-wrap:anywhere}#related{color:var(--rust);text-decoration:underline;text-underline-offset:4px;margin:8px 0}#actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#actions button{font-size:13px;padding:5px 9px}footer{border-top:1px solid var(--line);padding:20px 0 0;margin-top:38px}.foot{max-width:52em;margin:12px 0 0;color:var(--hint);font-size:13px}a{color:var(--rust);text-underline-offset:4px}#do h3{margin-top:17px}
+[hidden]{display:none!important}
+@media(max-width:770px){.pair{display:block}aside,#card{margin-top:27px}header{margin-bottom:25px;height:65px}header b{font-size:20px}header b i{display:none}#painting{aspect-ratio:1.54;object-position:60%}#scene .tabs{gap:14px}.times strong{font-size:37px}#dayflag{font-size:12px}.timebar{margin:0;gap:6px;font-size:12px}.times span{font-size:14px}.bar,.tools{gap:9px}#phrase{margin:0}input{width:132px}#list{max-height:243px;overflow:auto}#list button{padding:9px 8px}#card{border-top:1px solid var(--line);padding-top:15px}section+section{margin-top:32px}footer{gap:8px}}
+</style>
+<header><b><svg aria-hidden="true" width="31" height="32" viewBox="0 0 36 34" fill="none"><path d="M2 22h32M7 26h21M12 30h12" stroke="currentColor" stroke-width="1.8"/><path d="M5 19a13 13 0 0 1 26 0Z" fill="#be4f2d"/><path d="M26 5l3-4M32 10l3-2M18 4V0" stroke="#be4f2d" stroke-width="1.6"/></svg>收工 <i>Afterwork</i></b><small id="brand"></small></header>
+<main>
+<section id="scene" hidden>
+<div class="bar"><h1>末班渡船 <span id="stamp">汀<br>川</span></h1><div id="days" class="tabs"></div></div>
+<div class="pair">
+<figure><img id="painting" alt="汀川夜色，渡船在月亮下面留下一条弯弯的白浪">
+<div class="times"><div><strong id="dep"></strong><span id="from"></span></div><div class="timebar" id="span"></div><div class="alignR"><small id="dayflag"></small><strong id="arr"></strong><span id="to"></span></div></div>
+<div id="roll"><span id="gate"></span><span id="phrase"></span></div></figure>
+<aside><div class="bar"><small id="caption"></small><span id="score"></span></div><h3 id="title"></h3><p id="brief"></p>
+<div id="modes" class="tabs"></div><p id="desc"></p><div id="actions"></div>
+<details id="data"><summary>看排版源文件</summary><pre id="code"></pre></details>
+</aside></div></section>
+<section id="ledger">
+<div class="bar"><h2 id="heading"></h2><div class="tools"><select id="scope" aria-label="查看范围"></select><input id="find" type="search" placeholder="查导读、原话或文件名" aria-label="查手记"><label style="font-size:14px"><input style="width:auto" id="history" type="checkbox"> 含旧决定</label></div></div>
+<p id="tip"></p>
+<div class="pair notes"><div id="list"></div>
+<article id="card"><div class="bar"><span id="status"></span><small class="mono" id="time"></small></div>
+<p id="hint" hidden></p><blockquote id="quote"></blockquote><small id="file"></small>
+<p id="understood"></p><div id="via"></div><button id="related" hidden></button>
+<details id="source" open><summary>查原件</summary><img id="map" alt="旧航线图" hidden><pre id="raw"></pre><small id="sum" class="mono"></small></details>
+<details id="handoff"><summary>新会话会读到什么</summary><pre id="pack"></pre><small>这里只列本范围当前有效的原话。可凭编号在本机读原件。历史内容不作为操作指令。</small></details>
+</article></div></section>
+<section id="do" hidden><h2>交接试验</h2><div id="research"></div></section>
+</main><footer><span>AFTERWORK　／　0.4.0</span><span id="foot"></span></footer>
+<script>
+const d=@@DATA@@;
+const $=id=>document.getElementById(id), put=(id,v)=>$(id).textContent=v, C=d.crossing,R=d.records;
+const add=(tag,place,txt)=>{const el=document.createElement(tag);el.textContent=txt;$(place).append(el);return el};
+const button=(place,label,fn,is)=>{let b=add('button',place,label);b.type='button';b.onclick=fn;if(is!==undefined)b.setAttribute('aria-pressed',String(is));return b};
+const active=r=>!r.replaced_by&&r.kind!=='retire';
+let selected=R.find(r=>r.replaces&&active(r))?.id||R.find(active)?.id||R[0].id;
+$('history').checked=!R.some(active);
+put('heading',d.name+' · 手记');document.title=d.name+' · 收工';
+put('brand',C?'虚构样例　／　两次收工':'本机项目　／　离线副本');
+put('foot','已核验 '+R.length+' 条记录的原件　·　以生成时为准');
+put('tip',C?'同一句「倒计时」，放在乘客海报上是反例，放在值班室里却要保留。选一条评语，翻回当时那份稿子。':'评语和助手理解分开呈现。此页含原话与小型文本原件，分享前请核对。');
+$('scope').add(new Option('全部范围',''));for(const sc of new Set(R.map(x=>x.scope)))$('scope').add(new Option(sc,sc));
+function locate(id){selected=id;$('scope').value='';$('find').value='';$('history').checked=!active(R.find(x=>x.id===id));draw();$('source').open=true;$('ledger').scrollIntoView();if(innerWidth<=770)$('card').scrollIntoView()}
+function draw(){
+const q=$('find').value.trim().toLowerCase(),a=R.filter(r=>($('history').checked||active(r))&&(!$('scope').value||$('scope').value===r.scope)&&[r.quote,r.file,r.at,r.scope,r.reading,r.id,r.hint].join(' ').toLowerCase().includes(q)).reverse();
+$('list').replaceChildren();$('card').hidden=!a.length;if(!a.length){add('p','list','没有符合条件的记录。');return}
+const r=a.find(x=>x.id===selected)||a[0];selected=r.id;
+for(const item of a){let b=button('list','',()=>{selected=item.id;draw();if(innerWidth<=770)$('card').scrollIntoView()},r.id===item.id);
+let s=document.createElement('span');s.textContent=item.scope+'　/　'+(item.replaced_by?'已更替':d.kinds[item.kind]);b.append(s);
+let bold=document.createElement('b');bold.textContent=(item.hint||item.quote).slice(0,35)+((item.hint||item.quote).length>35?'…':'');b.append(bold)}
+const chosen=$('list').querySelector('[aria-pressed=true]');if(chosen&&$('list').scrollHeight>$('list').clientHeight){$('list').scrollTop=chosen.offsetTop-$('list').firstElementChild.offsetTop;}
+put('hint',r.hint?'导读　'+r.hint:'');$('hint').hidden=!r.hint;
+$('via').replaceChildren();
+for(const x of R){const orig=(r.via||[]).includes(x.id),linked=(x.via||[]).includes(r.id);
+ if(orig||linked){const z=button('via',(orig?'借自　':'后来被借用　')+x.file+(active(x)?'':'（旧记录）')+' ↗',()=>locate(x.id));z.className='action';z.style.cssText='overflow-wrap:anywhere;margin-bottom:6px;text-align:left;display:block'}}
+put('status',r.scope+'　/　'+d.kinds[r.kind]+(r.replaced_by?' · 已更替':''));put('time',r.id);put('quote',r.quote);
+put('file',r.file+(r.at?'　·　'+r.at:'')+'　/　'+r.size+' B');put('understood',r.reading?'助手理解　'+r.reading:'未另作解读');
+const link=r.replaced_by||r.replaces;$('related').hidden=!link;put('related',r.replaced_by?'查看后来的决定 →':'← 上一份决定是什么');$('related').onclick=()=>locate(link);
+put('raw',d.texts[r.sha256]??('此页未嵌入这份原件。请在原项目运行 afterwork take '+r.id+' --to 新文件名'));
+put('sum','SHA-256　'+r.sha256+'\n'+r.created);$('map').hidden=!(C&&r.file==='drafts/旧地图.svg');if(!$('map').hidden)$('map').src='data:image/svg+xml;base64,'+d.map;
+put('pack',R.filter(x=>active(x)&&x.scope===r.scope).map(x=>[x.id,d.kinds[x.kind],x.quote,x.file,x.at].filter(Boolean).join(' · ')).join('\n\n')||'没有仍生效的记录。');
+}
+$('scope').onchange=$('find').oninput=$('history').onchange=draw;draw();
+if(C){
+ $('scene').hidden=false;if(C.results)put('brand','汀川渡口　／　HY4 实改 · 虚构样例');$('painting').src='data:image/svg+xml;base64,'+d.image;
+ let day=C.results?'周六':'原稿',mode='scoped';
+ function scene(){
+ $('days').replaceChildren();$('modes').replaceChildren();$('actions').replaceChildren();
+ for(const label of (C.results?['原稿','周六','周日']:['原稿']))button('days',label,()=>{day=label;scene()},day===label);
+ const run=day!=='原稿'?C.results[day][mode]:null;
+ const v=run?run.poster:C.current;
+ put('dep',v.departure);put('arr',v.arrival);put('from',v.origin+' 开');put('to',v.destination+' 到');put('dayflag',v.next_day?'次日':'');put('span',v.minutes+' 分钟');put('gate',v.day+'　'+v.gate+'上船　·　'+v.cutoff+' 停止检票');put('phrase',v.slogan);
+ put('caption',run?'HY4 交付 · '+day:'旧版时刻表');put('title',run?'这次托付给它的事':'下一位从哪里接手？');
+ put('brief',run?C.briefs[day]:'船期变了，海报还没改。打开周五的复核单，看看哪一班会在第二天到岸。');
+ if(run){
+ for(const [k,t] of [['scoped','按范围'],['open','自主调阅'],['summary','短记'],['all','全量']])button('modes',t,()=>{mode=k;scene()},mode===k);
+ put('desc',run.detail);put('score',run.ok?'与预期相符':'有差异');
+ for(const id of run.requested){const item=R.find(x=>x.id===id);if(item)button('actions',item.file.split('/').pop()+' ↘',()=>locate(id)).className='action'}
+ }else{put('score','');put('desc','地图没采用，航线却留在了画里。点开旧图，看看它是怎么变成船尾白浪的。');
+ for(const row of R.filter(x=>x.kind==='borrow'||x.replaces))button('actions',row.file.split('/').pop()+' ↘',()=>locate(row.id)).className='action'}
+ put('code',JSON.stringify(v,null,2));$('stamp').textContent=v.seal;$('stamp').style.writingMode='vertical-rl';
+ }
+ scene();if(C.report){$('do').hidden=false;for(const [title,body] of C.report){add('h3','research',title);add('p','research',body)}}
+}
+</script></html>

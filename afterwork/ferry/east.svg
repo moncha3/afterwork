@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" font-family="Songti SC, serif">
+  <title>汀川 · 东线渡运图</title>
+  <path fill="#e3f0e6" d="M0 0h1240v600H0z"/>
+  <g fill="#92bbaa" stroke="#33675e" stroke-width="2">
+    <path d="M-5 393q93-10 110-48t95-36l33 57 22-8-29-68q-1-24 44-38l96-41q27-11 99-6t106-69L668-3H-5z"/>
+    <path d="M496 605q106-43 100-84l-4-56 53-9-16-38 21-6 36 38q128-36 123 29l-9 126z"/>
+    <path d="M885-5q32 92-52 163T719 292l77 23-5 22q37 27 102-35t124-56l230-36V-5z"/>
+    <path d="M352 568q-50-23-19-32t100-21q67-11 25 11zM123 417q-67 38-73 18t26-29z"/>
+  </g>
+  <path fill="none" stroke="#9bbcaf" stroke-width="3" stroke-dasharray="6 6" d="M238 367Q462 264 794 326Q865 341 629 418"/>
+  <path id="route" d="M233 366C448 377 354 396 244 412S85 478 259 490C423 502 478 437 629 418" fill="none" stroke="#bb4227" stroke-width="9"/>
+  <g fill="#f6efe1" stroke="#bb4227" stroke-width="6">
+    <circle cx="233" cy="366" r="11"/>
+    <circle cx="629" cy="418" r="11"/>
+  </g>
+  <g fill="#103936" font-size="32">
+    <text x="66" y="104" font-size="56" letter-spacing="8">东线渡运图</text>
+    <text x="70" y="157" font-size="24">汀川　夏令</text>
+    <text x="100" y="266">芦汀埠</text>
+    <text x="640" y="513">白沙洲</text>
+    <text x="1010" y="432" font-size="24">末班船</text>
+    <text x="887" y="500" font-size="52">22:40 — 22:58</text>
+    <path d="M1138 68l-12 64 12-12 12 12z"/>
+    <text x="1127" y="165">N</text>
+  </g>
+</svg>

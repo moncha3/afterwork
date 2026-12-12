@@ -1,0 +1,91 @@
+:root {
+  color: #152f36;
+  background: #efe9d6;
+  font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  font-synthesis: none;
+}
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 42% 36%, #fffdef75, transparent 84%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='178' height='178'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0H178V178H0Z'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  opacity: .24;
+}
+
+main {
+  width: min(86vw, 125svh, 1180px);
+  margin: 4.8vh auto;
+}
+
+header, section, section div, section p {display: flex; align-items: center}
+h1, p {margin: 0}
+header {margin-bottom: 2.5%}
+
+h1 {
+  font-size: min(6.15vw, 9svh, 84px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: .1em;
+  margin-left: -.04em;
+}
+
+.seal {
+  color: #f6edd4;
+  background: #b34228;
+  border-radius: 14% 9% 11% 7%;
+  padding: .21em .17em .11em;
+  font-size: min(1.65vw, 2.35svh, 22px);
+  font-weight: 700;
+  line-height: 1.04;
+  transform: rotate(-3deg);
+}
+
+header p {
+  margin-left: auto;
+  text-align: right;
+  font-size: clamp(14px, 1.55vw, 21px);
+  letter-spacing: .28em;
+  margin-right: -.28em;
+}
+
+header p span {display: block; font-size: .78em; margin-top: .45em}
+img {display: block; width: 100%; aspect-ratio: 31/15; object-fit: cover}
+section {margin-top: 2.7%; gap: 3%}
+section div {gap: min(1.65vw, 2.4svh, 23px)}
+section div:last-child {flex-direction: row-reverse}
+
+time {
+  font: normal min(5.1vw, 7.5svh, 70px)/1 "Baskerville", "Times New Roman", serif;
+  letter-spacing: -.035em;
+  font-variant-numeric: lining-nums;
+}
+
+section span {font-size: min(2.18vw, 3.2svh, 30px); letter-spacing: .08em}
+small {font-size: .62em; margin-left: .28em; color: #a33829}
+section p {flex: 1; gap: 7%; font-size: min(1.5vw, 2.3svh, 19px); letter-spacing: .14em}
+section p::after, section p::before {content: ""; height: 1px; flex: 1; background: currentColor}
+
+@media (max-width: 690px) {
+  main {width: 89vw}
+  h1 {font-size: 9.2vw}
+  .seal {font-size: 2.7vw}
+  header {margin-bottom: 5%}
+  header p {font-size: 3.7vw; letter-spacing: .12em; margin-right: -.12em}
+  img {aspect-ratio: 1/1.15; object-position: 61% center}
+  section {margin-top: 5%; align-items: flex-start}
+  section div, section div:last-child {flex-direction: column; gap: .45em}
+  time {font-size: 10.5vw}
+  section span {font-size: 4.6vw}
+  section p {font-size: 3.3vw; margin-top: 3.3vw; letter-spacing: .05em}
+}

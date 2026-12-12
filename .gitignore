@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.ruff_cache/
+dist/
+*.egg-info/
+.env
+.env.*
+
+/afterwork.pyz
+/ferry-handoff/
+/studio-copy/
+/渡口交接/
+/周末夜渡/
