@@ -31,7 +31,7 @@ AW=/path/to/afterwork/aw
 
 预演中的 `packaging_exclusions` 列出识别出的 Python 打包排除项，`document_mentions` 列出文档中同名但没有指向候选路径的条目。每类最多显示五处。两者都只是供你核对的线索。
 
-省略 `--against` 时，只接受有有效 `CACHEDIR.TAG` 的目录。标记不能保证离线时还能重建。程序也可能漏掉动态路径、二进制内容或项目外的引用。先确认用途，拿不准就留下。详见[检查范围与恢复条件](docs/cli.md#existing-projects)。
+省略 `--against` 时，只接受有有效 `CACHEDIR.TAG` 的目录。即使带了标记，目录中出现 Markdown、TXT、PDF 等常见文稿时也会停下，需另用 `--against` 核实副本。这是按扩展名做的保守检查，自动生成的文本也可能被拦下，其他格式的手写材料可能漏掉。标记不能保证离线时还能重建。程序也可能漏掉动态路径、二进制内容或项目外的引用。先确认用途，拿不准就留下。详见[检查范围与恢复条件](docs/cli.md#existing-projects)。
 
 ## 已经在用手记的项目
 

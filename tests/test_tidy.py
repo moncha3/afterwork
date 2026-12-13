@@ -180,6 +180,7 @@ class TidyTests(unittest.TestCase):
         self.assertEqual(self.file.read_bytes(), b"data")
 
     def test_marked_cache_links_stay_links(self):
+        self.file.rename(self.file.with_suffix(".log"))
         tag = self.copy / "CACHEDIR.TAG"
         tag.write_bytes(b"wrong")
         args = self.home, self.project, "old"

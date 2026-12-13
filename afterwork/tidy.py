@@ -38,6 +38,19 @@ PRIVATE = {
     ".claude",
 }
 TEXT = guard._TEXT | {".command", ".ipynb", ".jsonl", ".lock", ".ini", ".tpl", ".zsh", ".rb"}
+DOCUMENTS = (
+    ".md",
+    ".mdx",
+    ".rst",
+    ".org",
+    ".txt",
+    ".rtf",
+    ".doc",
+    ".docx",
+    ".odt",
+    ".pages",
+    ".pdf",
+)
 MAX_FILES = 60000
 MAX_CONTENT = 4 * 1024**3
 MAX_TEXT = 128 * 1024**2
@@ -297,6 +310,11 @@ def plan(home, project, name, against=None):
     if cache:
         _cache(path)
     snap, tree = _snapshot(path, cache)
+    if cache:
+        # Only restrict new moves. Receipts from earlier versions must still restore.
+        for key, value in tree.items():
+            if value[0] != "dir" and key.casefold().endswith(DOCUMENTS):
+                raise Problem(f"缓存中有疑似文稿 · {key} · 请保留或用 --against 核对副本")
     plan = {
         "project": str(project),
         "project_id": list(_uid(project.stat())),

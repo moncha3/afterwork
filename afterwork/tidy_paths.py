@@ -66,10 +66,25 @@ def _copy_exclusions(tree, leaf):
                         yield arg
 
 
+def _string(node, depth=0):
+    """Only join literal strings. Never resolve a name, call or user-defined operator."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if depth < 12 and isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left = _string(node.left, depth + 1)
+        right = _string(node.right, depth + 1)
+        if left is not None and right is not None:
+            return left + right
+    return None
+
+
 def _python(text, source, project, leaf):
     # Large or unfamiliar programs retain the ordinary text checks.
     if len(text) > 256 * 1024 or not (
-        "ignore_patterns" in text or "\\" in text or re.search(r"""['"]\s+['"]""", text)
+        "ignore_patterns" in text
+        or "+" in text
+        or "\\" in text
+        or re.search(r"""['"]\s+['"]""", text)
     ):
         return text, [], []
     try:
@@ -100,9 +115,10 @@ def _python(text, source, project, leaf):
 
     # Check decoded strings as well, e.g. two adjacent literals or a hex escape.
     strings = (
-        (n.lineno, n.value)
+        (n.lineno, value)
         for n in ast.walk(tree)
-        if isinstance(n, ast.Constant) and isinstance(n.value, str) and n not in excluded
+        if isinstance(n, (ast.Constant, ast.BinOp)) and n not in excluded
+        if (value := _string(n)) is not None
     )
     return "\n".join(lines), sorted(n.lineno for n in excluded), strings
 

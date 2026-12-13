@@ -1,5 +1,6 @@
 """One cache name, different uses. Never run the project's scripts during review."""
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -153,6 +154,37 @@ class ReferenceTests(unittest.TestCase):
             self.build.write_text(command)
             with self.subTest(command=command), self.assertRaises(jobs.Problem):
                 tidy.plan(*self.args)
+
+    def test_literal_sum_without_execution(self):
+        for expr in ["'.pro' + 'ofs'", "'.' + ('pro' + 'ofs')", "'.proof' + 's/index'"]:
+            self.build.write_text(f"read(base / ({expr}))")
+            with self.subTest(expr=expr), self.assertRaisesRegex(jobs.Problem, "build.py:1"):
+                tidy.plan(*self.args)
+
+    def test_document_in_cache_needs_a_keeper(self):
+        sub = self.cache / "nested"
+        sub.mkdir()
+        for name in [".review.MD", "说明.txt", "draft.pdf", "work.docx"]:
+            note = sub / name
+            note.write_text("only copy")
+            with self.subTest(name=name), self.assertRaisesRegex(jobs.Problem, "--against"):
+                tidy.plan(*self.args)
+            note.unlink()
+        (sub / "note.md").write_text("review")
+        keeper = self.project.parent / "saved"
+        shutil.copytree(self.cache, keeper)
+        self.assertEqual(tidy.plan(*self.args, against=keeper)["reason"], "verified-copy")
+        (keeper / "nested/note.md").unlink()
+        self.assertRaises(jobs.Problem, tidy.plan, *self.args, keeper)
+
+    def test_restore_earlier_cache_receipt_with_document(self):
+        note = self.cache / "note.md"
+        note.write_text("keep me")
+        with patch.object(tidy, "DOCUMENTS", ()):
+            review = tidy.plan(*self.args)
+            receipt = tidy.tidy(*self.args, apply=review["token"])
+        tidy.undo(self.args[0], receipt["undo"])
+        self.assertEqual(note.read_text(), "keep me")
 
     def test_read_added_after_preview(self):
         self.build.write_text(PACK)
