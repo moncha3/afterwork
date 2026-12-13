@@ -12,6 +12,10 @@ Run `python3 -B examples/changes.py` from the checkout. A shell script renames a
 
 From a real project, start your usual command through `/path/to/aw run --plain -- your-command`. Run `/path/to/aw changes` for the most recent comparison. An optional [project hook for Codex](docs/changes.md#codex) performs the same check at turn boundaries. Both workflows can run without an agent prompt or persistent service. [Scope and privacy](docs/changes.md)
 
+## Close a stage when you choose
+
+With trusted Codex hooks, send `afterwork close` or `收工` on its own to review the current stage. Ordinary turns stay quiet. Only unresolved items or incomplete checks add a short summary to the existing request. Keep chatting to start another stage. Files stay in place by default. Run `python3 -B examples/stages.py` offline or see [stage reviews and optional cache parking](docs/stages.md).
+
 ## Ask about one file
 
 `python3 -B examples/origin.py` shows an ordinary shell command and a program that identifies its output when it writes it. Use `aw run --quiet -- your-command` to avoid routine wrapper output and prompt injection, then `aw origin path/to/file` only when needed. The result distinguishes a producer declaration from an observation during a task. Neither grants permission to delete. See [timing, metadata and opt-out](docs/origin.md).

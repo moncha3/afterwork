@@ -1,6 +1,6 @@
 # Changes during a task
 
-A new file could be a test export, a deliverable, or a colleague's work. The comparison is read-only with respect to project files. It never registers, moves or deletes them. Existing rules for explicitly registered task files still apply.
+A new file could be a test export, a deliverable, or a colleague's work. The comparison is read-only with respect to project files. The optional [cache action](stages.md#optional-reversible-cache-move) is a separate opt-in. It never registers, moves or deletes them. Existing rules for explicitly registered task files still apply.
 
 ## Any command
 
@@ -25,10 +25,10 @@ Use this alternative when you want one comparison per turn. Use a stable, truste
 
 1. Run the first command in the project root to inspect the proposed JSON. The second creates `.codex/hooks.json` exclusively. If the file already exists, review and merge the event groups yourself. Avoid duplicate registrations.
 2. Open the project in Codex. Follow the [official hook trust instructions](https://learn.chatgpt.com/docs/hooks). Codex must trust the project layer and you must review the individual handlers in `/hooks` in the CLI. Installation does not grant trust. Review again if the definitions change.
-3. `UserPromptSubmit` records the starting metadata. `Stop` or `Interrupt` compares the matching session and turn. The handler checks the session directory against the configured project. It ignores incomplete or oversized event payloads, emits no chat context, and does not ask the model to act. Run `"$AW" changes` to inspect the latest completed comparison. Use its timestamp to distinguish an older result from a missed event.
+3. `UserPromptSubmit` records the starting metadata. `Stop` or `Interrupt` compares the matching session and turn. The handler checks the session directory against the configured project. It ignores incomplete or oversized event payloads. Ordinary turns emit no chat context. An explicit [stage close](stages.md) can add a short review to the current prompt. Run `"$AW" changes` to inspect the latest completed comparison. Use its timestamp to distinguish an older result from a missed event.
 4. Disable the handlers in Codex or remove only the Afterwork entries. If you installed an exclusive hooks file, inspect it for later additions before removing it. This never requires a global hook, daemon or shell alias.
 
-The host supplies JSON on stdin, which may include prompts and replies. Afterwork uses the event name, session and turn identifiers, subagent indicator and directory. It does not store message text, open the transcript, or send events elsewhere. A single event is limited to 2 MiB. A missing stop event can leave a pending baseline. At the next start, pending baselines older than 24 hours are discarded. At most eight active baselines per project are expected. A hook can be skipped if the store is unavailable, the project is untrusted, or the host does not support that event.
+The host supplies JSON on stdin, which may include prompts and replies. Afterwork uses the event name, session and turn identifiers, subagent indicator and directory. On prompt submission it also checks whether the message is a standalone close request. It does not store message text, open the transcript, or send events elsewhere. A single event is limited to 2 MiB. A missing stop event can leave a pending baseline. At the next start, pending baselines older than 24 hours are discarded. At most eight active baselines per project are expected. A hook can be skipped if the store is unavailable, the project is untrusted, or the host does not support that event.
 
 ## What is measured
 

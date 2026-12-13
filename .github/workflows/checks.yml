@@ -31,6 +31,7 @@ jobs:
           python3 -B examples/tidy.py "$RUNNER_TEMP/afterwork.pyz"
           python3 -B examples/changes.py "$RUNNER_TEMP/afterwork.pyz"
           python3 -B examples/origin.py "$RUNNER_TEMP/afterwork.pyz"
+          python3 -B examples/stages.py "$RUNNER_TEMP/afterwork.pyz"
           python3 -I -B "$RUNNER_TEMP/afterwork.pyz" library --project examples/studio --to "$RUNNER_TEMP/copy"
           mv "$RUNNER_TEMP/copy" "$RUNNER_TEMP/moved"
           python3 -I -B "$RUNNER_TEMP/afterwork.pyz" library --verify "$RUNNER_TEMP/moved"

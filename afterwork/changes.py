@@ -156,12 +156,17 @@ def os_identity(project):
     return st.st_dev, st.st_ino
 
 
-def publish(home, project, before, source, tool=None):
+def finish_snapshot(project, before):
     try:
         same = before.get("root") == list(os_identity(project))
     except OSError:
         same = False
-    after = snapshot(project) if same else {"unavailable": "project-replaced"}
+    return snapshot(project) if same else {"unavailable": "project-replaced"}
+
+
+def publish(home, project, before, source, tool=None, *, after=None):
+    if after is None:
+        after = finish_snapshot(project, before)
     result = compare(before, after)
     if result.get("counts", {}).get("added"):
         from .origin import remember

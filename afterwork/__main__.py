@@ -69,8 +69,11 @@ def parser():
     c.add_argument("--project", type=Path, default=Path.cwd())
     c = sub.add_parser("changes", help="查看本项目最近一次开工前后的文件变化")
     c.add_argument("--project", type=Path, default=Path.cwd())
+    c = sub.add_parser("review", help="查看最近一次明确收工的本地清单")
+    c.add_argument("--project", type=Path, default=Path.cwd())
     c = sub.add_parser("codex-hooks", help="生成可选的项目级 Codex 钩子")
     c.add_argument("--project", type=Path, default=Path.cwd())
+    c.add_argument("--park-cache", metavar="DIR", help="仅在明确收工时可撤销地收起指定的新缓存")
     group = c.add_mutually_exclusive_group()
     group.add_argument("--install", action="store_true", help="新建 .codex/hooks.json，拒绝覆盖")
     group.add_argument("--event", action="store_true", help=argparse.SUPPRESS)
@@ -152,12 +155,16 @@ def command(o):
         from .changes import latest
 
         return latest(home, o.project)
+    if o.op == "review":
+        from .stages import review
+
+        return review(home, o.project)
     if o.op == "codex-hooks":
         from . import codex_hooks
 
         if o.event:
-            return codex_hooks.handle(home, o.project)
-        return codex_hooks.config(home, o.project, o.install)
+            return codex_hooks.handle(home, o.project, o.park_cache)
+        return codex_hooks.config(home, o.project, o.install, o.park_cache)
     if o.op in ("tidy", "undo"):
         from .tidy import inspect_project, parked, tidy, undo
 
