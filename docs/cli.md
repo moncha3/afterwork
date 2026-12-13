@@ -2,6 +2,10 @@
 
 Run `./aw` in a source checkout, or use the absolute path to the standalone Python executable from a release. Use a trusted macOS or Linux filesystem that supports hard links and file locks.
 
+## Automatic comparison
+
+`run` and `resume` compare project metadata around each command. Use `changes` in the project root or `changes --project DIR` to read the most recent result. See [comparison scope, opt-out and optional Codex hooks](changes.md).
+
 ## Existing projects
 
 Use a quiet, trusted local project. Start at its root, or pass `--project DIR` to each `tidy` command. The candidate is relative to this root. A relative keeper (`--against`) is resolved from your shell's working directory and can be outside the project. If you set `--home`, place it before each command, including `undo`. Use a private directory outside the project on the same volume.

@@ -25,7 +25,8 @@ def parser():
             s.add_argument("id")
         else:
             s.add_argument("--project", type=Path, default=Path.cwd())
-        s.add_argument("--plain", action="store_true", help="只提供文件夹与环境变量")
+        s.add_argument("--plain", action="store_true", help="不追加助手指令")
+        s.add_argument("--no-changes", action="store_true", help="本次不对比项目文件")
         s.add_argument("--hold", action="store_true", help="正常退出也保留现场，稍后自行 finish")
         s.add_argument("command", nargs=argparse.REMAINDER)
     for op, help_text in (("start", "创建空任务"), ("mcp", "提供本地 MCP 工具")):
@@ -62,6 +63,13 @@ def parser():
     s.add_argument("--open", action="store_true")
     s = sub.add_parser("demo", help="实际运行离线样例")
     s.add_argument("--open", action="store_true", help="打开本次收工结果")
+    c = sub.add_parser("changes", help="查看本项目最近一次开工前后的文件变化")
+    c.add_argument("--project", type=Path, default=Path.cwd())
+    c = sub.add_parser("codex-hooks", help="生成可选的项目级 Codex 钩子")
+    c.add_argument("--project", type=Path, default=Path.cwd())
+    group = c.add_mutually_exclusive_group()
+    group.add_argument("--install", action="store_true", help="新建 .codex/hooks.json，拒绝覆盖")
+    group.add_argument("--event", action="store_true", help=argparse.SUPPRESS)
     t = sub.add_parser("tidy", help="核对已有副本或带标记缓存，默认只预演")
     t.add_argument("path", nargs="?", help="项目内一份文件或目录的相对路径")
     t.add_argument("--project", type=Path, default=Path.cwd())
@@ -130,6 +138,16 @@ def command(o):
     if o.op == "library":
         return library.run(o)
     home = jobs.home_dir(o.home)
+    if o.op == "changes":
+        from .changes import latest
+
+        return latest(home, o.project)
+    if o.op == "codex-hooks":
+        from . import codex_hooks
+
+        if o.event:
+            return codex_hooks.handle(home, o.project)
+        return codex_hooks.config(home, o.project, o.install)
     if o.op in ("tidy", "undo"):
         from .tidy import inspect_project, parked, tidy, undo
 
@@ -196,7 +214,7 @@ def command(o):
             if o.op == "run"
             else jobs.find(home, o.id)
         )
-        return run(job, args, plain=o.plain, pause=o.hold)
+        return run(job, args, plain=o.plain, pause=o.hold, observe=not o.no_changes)
     if o.op == "start":
         return jobs.location(jobs.create(home, o.project, "manual"))
     job = jobs.find(home, o.id)

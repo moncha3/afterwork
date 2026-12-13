@@ -46,7 +46,9 @@ class ProcessTest(unittest.TestCase):
         return p.stdout
 
     def task(self):
-        return next(self.space.iterdir())
+        # The store can also contain per-project summaries, notebooks and parked files.
+        (task,) = json.loads(self.cmd("list"))
+        return self.space / task["id"]
 
     def test_passthrough_environment_and_new_file_ownership(self):
         output = self.cmd(

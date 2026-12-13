@@ -6,6 +6,12 @@
 
 An agent unpacked a release to test it. The test folder looks disposable. But someone left a review in a hidden file, or a launch script still reads one of its assets. Afterwork checks a folder against the copy you want to keep, looks for references, and stops when the evidence disagrees. You can undo a move even if the other copy disappears.
 
+## See what changed during a task
+
+Run `python3 -B examples/changes.py` from the checkout. A shell script renames an image, edits a review and leaves a temporary file. The comparison happens automatically, even when the script knows nothing about Afterwork. The new file stays where it was created.
+
+From a real project, start your usual command through `/path/to/aw run --plain -- your-command`. Run `/path/to/aw changes` for the most recent comparison. An optional [project hook for Codex](docs/changes.md#codex) performs the same check at turn boundaries. No agent prompt or background watcher is required for either workflow. [Scope and privacy](docs/changes.md)
+
 ## Try a cleanup
 
 Use Python 3.9+ on macOS or Linux. The CLI runs locally using the standard library. No account, model or installation is required.

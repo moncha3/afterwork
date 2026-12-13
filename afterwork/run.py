@@ -36,7 +36,7 @@ def environment(job, data):
     return env
 
 
-def run(job, argv, *, plain=False, pause=False):
+def run(job, argv, *, plain=False, pause=False, observe=True):
     if not argv or not argv[0]:
         raise Problem("请在 -- 后指定要启动的程序")
     with lock(job, "run", wait=False) as lifetime:
@@ -58,6 +58,10 @@ def run(job, argv, *, plain=False, pause=False):
                 tool=Path(argv[0]).name,
             )
             save(job, data)
+        if observe:
+            from . import changes
+
+            before = changes.snapshot(project)
         print(f"Afterwork · {job.name}  {job}", file=sys.stderr, flush=True)
         code = 1
         interrupted = []
@@ -83,12 +87,28 @@ def run(job, argv, *, plain=False, pause=False):
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
+            comparison = changes.publish(job.parent, project, before, "run") if observe else None
             with lock(job):
                 data = load(job)
+                data.pop("changes", None)
+                if comparison is not None:
+                    data["changes"] = comparison
                 data.update(
                     state="paused" if code or pause else "open", exit=code, last_end=stamp()
                 )
                 save(job, data)
+    if comparison is not None:
+        if comparison.get("saved") is False:
+            print("未更新项目对比记录，详情见本次任务 status。", file=sys.stderr)
+        elif comparison["state"] != "compared":
+            print("项目对比不完整，未据此处理文件。", file=sys.stderr)
+        elif any(comparison["counts"].values()):
+            n = comparison["counts"]
+            print(
+                f"项目 · 新增 {n['added']}，修改 {n['modified']}，替换 {n['replaced']}，"
+                f"消失 {n['missing']}，疑似改名 {n['possible_moves']}。详见 changes。",
+                file=sys.stderr,
+            )
     if code or pause:
         print(f"现场已保留。继续任务请用 resume {job.name} -- 程序", file=sys.stderr)
         return code
