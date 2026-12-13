@@ -6,6 +6,8 @@ Run `./aw` in a source checkout, or use the absolute path to the standalone Pyth
 
 `run` and `resume` compare project metadata around each command. Use `changes` in the project root or `changes --project DIR` to read the most recent result. See [comparison scope, opt-out and optional Codex hooks](changes.md).
 
+See [file origins](origin.md) for `origin FILE`, quiet runs, the observation index and optional producer metadata.
+
 ## Existing projects
 
 Use a quiet, trusted local project. Start at its root, or pass `--project DIR` to each `tidy` command. The candidate is relative to this root. A relative keeper (`--against`) is resolved from your shell's working directory and can be outside the project. If you set `--home`, place it before each command, including `undo`. Use a private directory outside the project on the same volume.
@@ -35,7 +37,7 @@ A blocking match reports a file and line for review. The preview can also show u
 - `packaging_exclusions` identifies an exact quoted name inside `shutil.copytree(..., ignore=shutil.ignore_patterns(...))` with a direct Python import. Only that argument is set aside. A read even on the same line can still block the move. Afterwork parses small Python files (up to 262,144 characters) without importing or executing them. Aliases, parse errors, evident rebinding and larger files retain ordinary text checks.
 - `document_mentions` flags an isolated backticked name in a Markdown table or a standalone quoted list entry in Python distribution metadata. This applies only when resolving the name from both the document directory and the project root misses the candidate. Explicit paths and linked images are still checked.
 
-Neither category makes a path eligible by itself. The checks also recognize short sums of Python string literals and some variable prefixes such as `$ROOT/assets/.cache/index`. They cannot resolve arbitrary expressions or know the runtime environment. Try `python3 -B examples/tidy.py` for a mixed-use script and see the [regression cases](../tests/test_tidy_references.py) for examples.
+Neither category makes a path eligible by itself. The checks also recognize short sums of Python string literals, bounded literal string joins over lists or tuples, and some variable prefixes such as `$ROOT/assets/.cache/index`. They cannot resolve arbitrary expressions or know the runtime environment. Try `python3 -B examples/tidy.py` for a mixed-use script and see the [regression cases](../tests/test_tidy_references.py) for examples.
 
 ## Task files
 

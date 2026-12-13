@@ -311,8 +311,14 @@ def plan(home, project, name, against=None):
         _cache(path)
     snap, tree = _snapshot(path, cache)
     if cache:
+        from .producer import declared
+
         # Only restrict new moves. Receipts from earlier versions must still restore.
         for key, value in tree.items():
+            if value[0] == "file":
+                evidence = declared(path / key)
+                if evidence and evidence.get("role") != "cache":
+                    raise Problem(f"缓存内有其他用途或标记已失效 · {key} · 请保留或核对副本")
             if value[0] != "dir" and key.casefold().endswith(DOCUMENTS):
                 raise Problem(f"缓存中有疑似文稿 · {key} · 请保留或用 --against 核对副本")
     plan = {

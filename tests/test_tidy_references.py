@@ -161,6 +161,35 @@ class ReferenceTests(unittest.TestCase):
             with self.subTest(expr=expr), self.assertRaisesRegex(jobs.Problem, "build.py:1"):
                 tidy.plan(*self.args)
 
+    def test_nested_join_only_matches_the_resolved_path(self):
+        candidate = self.project / "tmp" / "render.py"
+        candidate.parent.mkdir()
+        candidate.write_text("print(1)")
+        keep = self.project / "tools" / "render.py"
+        keep.parent.mkdir()
+        keep.write_text(candidate.read_text())
+        args = (self.args[0], self.project, "tmp/render.py", keep)
+        self.build.write_text("run('/'.join(['tools', ''.join(['ren', 'der.py'])]))")
+        token = tidy.plan(*args)["token"]
+        self.build.write_text("run('/'.join(['tmp', ''.join(('ren', 'der.py'))]))")
+        with self.assertRaisesRegex(jobs.Problem, "build.py:1"):
+            tidy.tidy(*args, apply=token)
+        self.assertTrue(candidate.exists())
+
+    def test_literal_join_does_not_execute_expressions(self):
+        import ast
+
+        from afterwork.tidy_paths import _string
+
+        def literal(code):
+            return _string(ast.parse(code, mode="eval").body)
+
+        self.assertIsNone(literal("user.join(['a', 'b'])"))
+        self.assertIsNone(literal("''.join([open('secret').read()])"))
+        self.assertIsNone(literal("''.join([" + "'x'," * 65 + "])"))
+        self.assertIsNone(literal(repr("a" * 4097) + ".join(['x','y'])"))
+        self.assertEqual(literal("'-'.join(('one', 'two'))"), "one-two")
+
     def test_document_in_cache_needs_a_keeper(self):
         sub = self.cache / "nested"
         sub.mkdir()

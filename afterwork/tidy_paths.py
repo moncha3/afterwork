@@ -75,13 +75,49 @@ def _string(node, depth=0):
         right = _string(node.right, depth + 1)
         if left is not None and right is not None:
             return left + right
+    if (
+        depth < 12
+        and isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "join"
+        and isinstance(node.func.value, ast.Constant)
+        and isinstance(node.func.value.value, str)
+        and len(node.args) == 1
+        and not node.keywords
+        and isinstance(node.args[0], (ast.List, ast.Tuple))
+        and len(node.args[0].elts) <= 64
+    ):
+        # Reconstruct only bounded string literals. No project call is executed.
+        separator = node.func.value.value
+        parts = [_string(part, depth + 1) for part in node.args[0].elts]
+        if (
+            None not in parts
+            and sum(map(len, parts)) + len(separator) * max(0, len(parts) - 1) <= 4096
+        ):
+            return separator.join(parts)
     return None
+
+
+def _strings(tree, excluded):
+    # Check a fully resolved join as a path. A nested join used only as its
+    # basename must not block an unrelated file in a different directory.
+    consumed = set()
+    for node in ast.walk(tree):
+        if node in excluded or not isinstance(node, (ast.Constant, ast.BinOp, ast.Call)):
+            continue
+        value = _string(node)
+        if value is not None:
+            if isinstance(node, ast.Call):
+                consumed.update(part for part in node.args[0].elts if isinstance(part, ast.Call))
+            if node not in consumed:
+                yield node.lineno, value
 
 
 def _python(text, source, project, leaf):
     # Large or unfamiliar programs retain the ordinary text checks.
     if len(text) > 256 * 1024 or not (
         "ignore_patterns" in text
+        or "join" in text
         or "+" in text
         or "\\" in text
         or re.search(r"""['"]\s+['"]""", text)
@@ -114,12 +150,7 @@ def _python(text, source, project, leaf):
             excluded.add(arg)
 
     # Check decoded strings as well, e.g. two adjacent literals or a hex escape.
-    strings = (
-        (n.lineno, value)
-        for n in ast.walk(tree)
-        if isinstance(n, (ast.Constant, ast.BinOp)) and n not in excluded
-        if (value := _string(n)) is not None
-    )
+    strings = _strings(tree, excluded)
     return "\n".join(lines), sorted(n.lineno for n in excluded), strings
 
 

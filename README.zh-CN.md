@@ -44,6 +44,22 @@ AW=/path/to/afterwork/aw
 
 省略 `--against` 时，只接受有有效 `CACHEDIR.TAG` 的目录。即使带了标记，目录中出现 Markdown、TXT、PDF 等常见文稿时也会停下，需另用 `--against` 核实副本。这是按扩展名做的保守检查，自动生成的文本也可能被拦下，其他格式的手写材料可能漏掉。标记不能保证离线时还能重建。程序也可能漏掉动态路径、二进制内容或项目外的引用。先确认用途，拿不准就留下。详见[检查范围与恢复条件](docs/cli.md#existing-projects)。
 
+## 只查一个文件的来历
+
+在普通项目里可直接使用下面两条命令。第一条跟随程序运行，不用改项目代码。第二条按需查询，平时可以不调用。
+
+```sh
+AW=/path/to/afterwork/aw
+"$AW" run --quiet -- your-command
+"$AW" origin relative/path/to/file
+```
+
+- `declared` 表示生成工具在写完文件后留下了用途和批次等标记。生成工具可选用单文件 [producer.py](afterwork/producer.py)，无需调用模型。
+- `observed` 表示文件在任务期间出现，同期的其他程序也可能是作者。小项目运行中约每 650 毫秒检查一次目录变化，退出时再核对。较大项目和 Codex 钩子仅做前后对比。
+- `stale` 表示旧标记已失效，`unknown` 表示没有可靠线索。以上任何状态都不能自动授权清理。
+
+静默模式不追加助手提示词，成功时不打印收工摘要。子程序自己的输出照常保留。来源标记是文件扩展属性，随文件分享时可能被一并带走。设置 `AFTERWORK_NO_ORIGIN=1` 可停用新标记和观察索引。用 `python3 -B examples/origin.py` 本机试跑，详见[文件来源与限制](docs/origin.md)。
+
 ## 反例可以只留一句话
 
 在项目根目录执行下面的命令。第一条评语不带文件，因此不会创建原稿副本。

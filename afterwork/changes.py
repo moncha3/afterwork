@@ -21,7 +21,11 @@ class Incomplete(Exception):
     pass
 
 
-def snapshot(project):
+def stamp(st):
+    return [st.st_ino, st.st_size, st.st_mode, st.st_mtime_ns, st.st_ctime_ns, st.st_nlink]
+
+
+def snapshot(project, directories=None):
     """Visit files with lstat only. Never descend through a link or use a partial scan."""
     deadline = time.monotonic() + MAX_SECONDS
     files = {}
@@ -30,6 +34,8 @@ def snapshot(project):
     def visit(fd, prefix, device):
         nonlocal visited, skipped
         start = os.fstat(fd)
+        if directories is not None and len(directories) <= 128:
+            directories[project / prefix] = start.st_mtime_ns
         with os.scandir(fd) as entries:
             for entry in entries:
                 visited += 1
@@ -56,14 +62,7 @@ def snapshot(project):
                             raise Incomplete("unstable")
                         visit(child, rel + "/", device)
                 elif stat.S_ISREG(st.st_mode):
-                    files[rel] = [
-                        st.st_ino,
-                        st.st_size,
-                        st.st_mode,
-                        st.st_mtime_ns,
-                        st.st_ctime_ns,
-                        st.st_nlink,
-                    ]
+                    files[rel] = stamp(st)
                 else:
                     skipped += 1
         if start.st_mtime_ns != os.fstat(fd).st_mtime_ns:
@@ -157,13 +156,17 @@ def os_identity(project):
     return st.st_dev, st.st_ino
 
 
-def publish(home, project, before, source):
+def publish(home, project, before, source, tool=None):
     try:
         same = before.get("root") == list(os_identity(project))
     except OSError:
         same = False
     after = snapshot(project) if same else {"unavailable": "project-replaced"}
     result = compare(before, after)
+    if result.get("counts", {}).get("added"):
+        from .origin import remember
+
+        remember(home, project, before, after, source, tool)
     result.update(source=source, finished=jobs.stamp(), root=before.get("root"))
     try:
         directory = folder(home, project, True)

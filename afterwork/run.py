@@ -36,7 +36,7 @@ def environment(job, data):
     return env
 
 
-def run(job, argv, *, plain=False, pause=False, observe=True):
+def run(job, argv, *, plain=False, pause=False, observe=True, quiet=False):
     if not argv or not argv[0]:
         raise Problem("请在 -- 后指定要启动的程序")
     with lock(job, "run", wait=False) as lifetime:
@@ -49,7 +49,7 @@ def run(job, argv, *, plain=False, pause=False, observe=True):
                 if (job / d).is_symlink() or not (job / d).is_dir():
                     raise Problem("任务目录发生变化，未启动")
             env = environment(job, data)
-            command = agents.adapt(argv, env, "plain" if plain else "auto")
+            command = agents.adapt(argv, env, "plain" if plain or quiet else "auto")
             data.update(
                 state="running",
                 runs=data["runs"] + 1,
@@ -59,10 +59,12 @@ def run(job, argv, *, plain=False, pause=False, observe=True):
             )
             save(job, data)
         if observe:
-            from . import changes
+            from . import changes, origin
 
-            before = changes.snapshot(project)
-        print(f"Afterwork · {job.name}  {job}", file=sys.stderr, flush=True)
+            directories = {}
+            before = changes.snapshot(project, directories)
+        if not quiet:
+            print(f"Afterwork · {job.name}  {job}", file=sys.stderr, flush=True)
         code = 1
         interrupted = []
         child = None
@@ -79,7 +81,11 @@ def run(job, argv, *, plain=False, pause=False, observe=True):
             child = subprocess.Popen(command, cwd=project, env=env, pass_fds=(lifetime,))
             if interrupted:
                 forward(interrupted[-1], None)
-            code = child.wait()
+            if observe:
+                with origin.observing(job.parent, project, before, directories, data["tool"]):
+                    code = child.wait()
+            else:
+                code = child.wait()
             if interrupted:
                 code = 128 + interrupted[0]
             elif code < 0:
@@ -87,7 +93,11 @@ def run(job, argv, *, plain=False, pause=False, observe=True):
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
-            comparison = changes.publish(job.parent, project, before, "run") if observe else None
+            comparison = (
+                changes.publish(job.parent, project, before, "run", data["tool"])
+                if observe
+                else None
+            )
             with lock(job):
                 data = load(job)
                 data.pop("changes", None)
@@ -97,7 +107,7 @@ def run(job, argv, *, plain=False, pause=False, observe=True):
                     state="paused" if code or pause else "open", exit=code, last_end=stamp()
                 )
                 save(job, data)
-    if comparison is not None:
+    if comparison is not None and not quiet:
         if comparison.get("saved") is False:
             print("未更新项目对比记录，详情见本次任务 status。", file=sys.stderr)
         elif comparison["state"] != "compared":
@@ -117,6 +127,8 @@ def run(job, argv, *, plain=False, pause=False, observe=True):
         print("\n".join(result["problems"]), file=sys.stderr)
         print(f"未清理。修好后可用 finish {job.name}", file=sys.stderr)
         return 2
+    if quiet:
+        return 0
     print(
         f"收工 · 交付 {len(result['out'])} 份，归档 {len(result['archive'])} 份，"
         f"移入回收包 {len(result['clean'])} 份，原处保留 {len(result['kept'])} 份",

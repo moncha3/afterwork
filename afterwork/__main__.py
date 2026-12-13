@@ -25,6 +25,7 @@ def parser():
             s.add_argument("id")
         else:
             s.add_argument("--project", type=Path, default=Path.cwd())
+        s.add_argument("--quiet", action="store_true", help="不追加助手提示，成功时不显示收工摘要")
         s.add_argument("--plain", action="store_true", help="不追加助手指令")
         s.add_argument("--no-changes", action="store_true", help="本次不对比项目文件")
         s.add_argument("--hold", action="store_true", help="正常退出也保留现场，稍后自行 finish")
@@ -63,6 +64,9 @@ def parser():
     s.add_argument("--open", action="store_true")
     s = sub.add_parser("demo", help="实际运行离线样例")
     s.add_argument("--open", action="store_true", help="打开本次收工结果")
+    c = sub.add_parser("origin", help="只查一份文件的来源线索")
+    c.add_argument("path", type=Path)
+    c.add_argument("--project", type=Path, default=Path.cwd())
     c = sub.add_parser("changes", help="查看本项目最近一次开工前后的文件变化")
     c.add_argument("--project", type=Path, default=Path.cwd())
     c = sub.add_parser("codex-hooks", help="生成可选的项目级 Codex 钩子")
@@ -138,6 +142,12 @@ def command(o):
     if o.op == "library":
         return library.run(o)
     home = jobs.home_dir(o.home)
+    if o.op == "origin":
+        from .origin import lookup
+
+        result = lookup(home, o.project, o.project / o.path)
+        print(json.dumps(result, separators=(",", ":")))
+        return 0
     if o.op == "changes":
         from .changes import latest
 
@@ -214,7 +224,7 @@ def command(o):
             if o.op == "run"
             else jobs.find(home, o.id)
         )
-        return run(job, args, plain=o.plain, pause=o.hold, observe=not o.no_changes)
+        return run(job, args, plain=o.plain, pause=o.hold, observe=not o.no_changes, quiet=o.quiet)
     if o.op == "start":
         return jobs.location(jobs.create(home, o.project, "manual"))
     job = jobs.find(home, o.id)

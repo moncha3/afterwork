@@ -32,7 +32,7 @@ The host supplies JSON on stdin, which may include prompts and replies. Afterwor
 
 ## What is measured
 
-Each pass uses directory entries and file metadata, without reading file contents. This is separate from reference checks on registered scratch files and explicit `tidy` verification. There is no filesystem watcher.
+Each pass uses directory entries and file metadata, without reading file contents. This is separate from reference checks on registered scratch files and explicit `tidy` verification. Small wrapped jobs can sample directory metadata while running. See [file origins](origin.md). No process watches the filesystem between jobs.
 
 | Field | Meaning |
 | --- | --- |
