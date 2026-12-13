@@ -11,10 +11,10 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import unquote
 
 from . import guard, jobs, vault
 from .jobs import Problem
+from .tidy_paths import check_paths
 
 TAG = b"Signature: 8a477f597d28d172789f06886806bc55"
 VCS = {".git", ".hg", ".svn", ".jj"}
@@ -193,60 +193,11 @@ def _git(project, path):
         return
 
 
-def _points_to(text, source, project, path):
-    """Check literal paths from both the source directory and the project."""
-    leaf = guard._key(path.name)
-    raw = guard._key(text.replace("\\/", "/"))
-    if "%" in raw:
-        raw = guard._key(unquote(raw))
-    if leaf not in raw:
-        return False
-    target = guard._key(str(path))
-    starts = (guard._key(str(source.parent)), guard._key(str(project)))
-
-    def points(token, quoted):
-        token = token.split("#", 1)[0].split("?", 1)[0]
-        if leaf not in token:
-            return False
-        if (quoted and token == leaf) or (token.startswith("../") and token.endswith("/" + leaf)):
-            # A path variable or a prior chdir may supply the parent directory.
-            return True
-        if "/" not in token and not quoted and not path.suffix:
-            return False
-        if sys.platform == "darwin" and token.startswith(("/tmp/", "/var/", "/etc/")):
-            token = "/private" + token
-        for base in starts:
-            name = os.path.normpath(os.path.join(base, token))
-            if name == target or name.startswith(target + "/"):
-                return True
-        return False
-
-    if any(line.strip() == leaf for line in raw.splitlines() if leaf in line):
-        return True
-    if re.search(
-        r"(?:^|[;&|\s])(?:cd|pushd|source|cat|ls|test -d)\s+(?:--\s+)?"
-        + re.escape(leaf)
-        + r"(?=[\s;&|/]|$)",
-        raw,
-    ):
-        return True
-    for m in guard._LITERAL.finditer(raw):
-        if points(m[2], True):
-            return True
-    # Literal names in paths constructed with single-quoted Python or JS parts.
-    if any(mark + leaf + mark in raw for mark in ("'", '"', chr(96))):
-        return True
-    for m in guard._TOKEN.finditer(raw):
-        token = m[0].strip("!*,;[]")
-        if points(token, False):
-            return True
-    return False
-
-
 def _references(project, path):
     """Check the rest of the tree for incoming paths and symlinks."""
     todo = [project]
     total = count = checked = skipped = 0
+    evidence = {}
     while todo:
         folder = todo.pop()
         if len(folder.relative_to(project).parts) > 48:
@@ -296,9 +247,14 @@ def _references(project, path):
                         skipped += 1
                         continue
                     checked += 1
-                    if _points_to(text, p, project, path):
-                        raise Problem(f"仍有同名引用，请核对 · {rel}")
-    return {"text_files_checked": checked, "excluded_entries": skipped}
+                    line, notes = check_paths(text, p, project, path)
+                    if line is not None:
+                        raise Problem(f"仍有同名引用，请核对 · {rel}:{line}")
+                    for kind, numbers in notes.items():
+                        examples = evidence.setdefault(kind, [])
+                        for number in numbers[: 5 - len(examples)]:
+                            examples.append({"source": guard._label(str(rel)), "line": number})
+    return {"text_files_checked": checked, "excluded_entries": skipped, **evidence}
 
 
 def _path(project, name):

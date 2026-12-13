@@ -17,7 +17,7 @@ python3 -B examples/tidy.py
 ./aw tidy --project /path/to/project
 ```
 
-The demo creates a temporary project, adds a hidden note after preview, checks that the move is blocked, then demonstrates a successful move and recovery. Replace the last path with your project to scan it read-only.
+The demo creates a temporary project. A hidden review blocks the first move. A packaging script excludes the test export on line 2 but reads from it on line 3. Afterwork identifies line 3 without running the script. The demo then shows a successful move and recovery. Replace the last path with your project to scan it read-only.
 
 - **Inspect.** Duplicate groups and tagged caches are leads. Afterwork never chooses which copy to keep.
 - **Review one path.** From your project root, use `/path/to/aw tidy test-export --against delivery`. Every file in the candidate must match by relative path, SHA-256 and executable bits. Tracked files and detected references stop the move.

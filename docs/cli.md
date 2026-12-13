@@ -24,6 +24,15 @@ AW=/absolute/path/to/afterwork/aw
 - **Apply** repeats the review and checks the token. The token detects stale evidence and confers no permission. A receipt is written first. Moving requires an exclusive same-volume rename on macOS or Linux. If a post-move check fails, Afterwork attempts to move the original back without overwriting a new file.
 - **Recovery** uses the original project directory and an unoccupied path with an existing parent. A changed original or a replaced project stops automatic recovery. If a command was interrupted, check `tidy --parked` and the private store's `tidy/KEY/original` and `receipt.json` before doing anything else. Receipts are local and unencrypted. `gc` does not purge parked originals. There is no automatic expiration or permanent delete in this workflow.
 
+### Reading the reference check
+
+A blocking match reports a file and line for review. The preview can also show up to five examples per category, without copying the source text into the receipt.
+
+- `packaging_exclusions` identifies an exact quoted name inside `shutil.copytree(..., ignore=shutil.ignore_patterns(...))` with a direct Python import. Only that argument is set aside. A read even on the same line can still block the move. Afterwork parses small Python files (up to 262,144 characters) without importing or executing them. Aliases, parse errors, evident rebinding and larger files retain ordinary text checks.
+- `document_mentions` flags an isolated backticked name in a Markdown table or a standalone quoted list entry in Python distribution metadata. This applies only when resolving the name from both the document directory and the project root misses the candidate. Explicit paths and linked images are still checked.
+
+Neither category makes a path eligible by itself. The checks also recognize some variable prefixes such as `$ROOT/assets/.cache/index`. They cannot resolve arbitrary expressions or know the runtime environment. Try `python3 -B examples/tidy.py` for a mixed-use script and see the [regression cases](../tests/test_tidy_references.py) for examples.
+
 ## Task files
 
 From a real project directory, launch a tool with `afterwork run --plain -- your-command`. It sees its ordinary working directory, a per-job TMPDIR and AFTERWORK_* variables. The wrapper is not a sandbox. It cannot force a child to use these paths. Plain mode only sets the environment. The bare `pi` and `claude` commands without `--plain` can receive an additional prompt. Codex CLI and other clients get the environment only.

@@ -21,7 +21,7 @@ def demo(tool):
         shutil.copytree(keep, proof)
         original = (proof / "schedule.txt").stat().st_ino
 
-        def run(*args, blocked=False):
+        def run(*args, blocked=None):
             result = subprocess.run(
                 [sys.executable, "-B", str(tool), "--home", str(root / "store"), *args],
                 cwd=project,
@@ -29,8 +29,8 @@ def demo(tool):
                 text=True,
             )
             if blocked:
-                if result.returncode != 1 or ".review.md" not in result.stderr:
-                    raise RuntimeError("The unique note should block this move", result.stderr)
+                if result.returncode != 1 or blocked not in result.stderr:
+                    raise RuntimeError(f"Expected a block at {blocked}", result.stderr)
                 return
             result.check_returncode()
             return json.loads(result.stdout)
@@ -40,22 +40,36 @@ def demo(tool):
         plan = run(*args)
         note = proof / ".review.md"
         note.write_text("The shoreline is wrong. Keep this version for comparison.")
-        run(*args, "--apply", plan["token"], blocked=True)
+        run(*args, "--apply", plan["token"], blocked=".review.md")
         assert note.is_file() and (proof / "schedule.txt").read_bytes() == content
         print("2. Blocked the move. A reviewer added a hidden note after preview.")
 
         note.rename(project / "review.md")
+        script = project / "build.py"
+        exclusion = (
+            "import shutil\n"
+            'shutil.copytree(".", "../package", ignore=shutil.ignore_patterns("test-export"))\n'
+        )
+        script.write_text(exclusion)
+        preview = run(*args)
+        assert preview["packaging_exclusions"] == [{"source": "build.py", "line": 2}]
+        script.write_text(exclusion + 'open("test-export/schedule.txt")\n')
+        run(*args, "--apply", preview["token"], blocked="build.py:3")
+        assert proof.is_dir() and not (root / "package").exists()
+        print("3. Line 2 excludes the folder. A new read on line 3 still blocks the move.")
+
+        script.write_text(exclusion)
         fresh = run(*args)
         parked = run(*args, "--apply", fresh["token"])
         assert not proof.exists() and (keep / "schedule.txt").read_bytes() == content
         assert (project / "review.md").is_file()
-        print("3. After saving the note separately, parked the verified copy.")
+        print("4. Removed the sample read, reviewed again and parked the verified copy.")
         receipt = run("tidy", "--parked")["parked"][0]
         assert receipt["undo"] == parked["undo"]
         run("undo", receipt["undo"])
         restored = proof / "schedule.txt"
         assert restored.read_bytes() == content and restored.stat().st_ino == original
-        print("4. Restored the original file and checked its identity and contents.")
+        print("5. Restored the original file and checked its identity and contents.")
 
 
 if __name__ == "__main__":
