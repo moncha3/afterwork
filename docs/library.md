@@ -30,3 +30,11 @@ The portable reader is self-contained. For a new agent on another computer, copy
 导出时指定项目外尚未占用的新目录。index.html 已嵌入小册子的正文和图片，可以单独离线翻。要继续改原稿或换电脑交接，请带上整个目录。files/ 保存原始文件，afterwork.json 列出校验值。换目录核验后，另一个助手可把 files/ 当成普通项目来查。源文件有变化时重新生成副本。启动了只读 MCP 服务时，重启它才能看到新版本。
 
 这里只识别一部分 Markdown 写法。请检查实际文件清单，未连接到目录的文稿、引用式链接、嵌套语法和视频等可能遗漏。程序不下载远程内容，导出不替代 Git 历史和人工复核。普通相对链接也可能带出原本只打算内部使用的内容，共享前务必核对。
+
+## Archive folders
+
+Afterwork skips linked destinations beneath directories named `archive`, `archives`, `rejected`, `旧作`, `旧作区`, `废稿` or `废案`. Directory names match as a whole, case-insensitively. A filename such as `archive-notes.md` remains eligible. Entry points inside such directories are refused. Markdown links are resolved and URL-decoded before the check.
+
+The reader does not open those target pages or images, follow their links, or copy them to a new export. Existing references written directly in visible pages, including link labels and paths, remain in the source text. Verification of a prior edition can still check its original manifest. Rebuild old exports and restart existing servers to change the selection. This rule does not apply to unrelated tools or to direct disk access.
+
+目录名按整段匹配，不区分英文大小写。程序跳过归档目录里的原文和图片，不会改写当前页面里已经写出的文字、链接或摘录。普通页面里若已粘贴旧稿，需要另行整理。已有导出和已启动的服务不会自动更新。

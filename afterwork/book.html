@@ -49,8 +49,8 @@ let selected=R.find(r=>r.replaces&&active(r))?.id||R.find(active)?.id||R[0].id;
 $('history').checked=!R.some(active);
 put('heading',d.name+' · 手记');document.title=d.name+' · 收工';
 put('brand',C?'虚构样例　／　两次收工':'本机项目　／　离线副本');
-put('foot','已核验 '+R.length+' 条记录的原件　·　以生成时为准');
-put('tip',C?'同一句「倒计时」，放在乘客海报上是反例，放在值班室里却要保留。选一条评语，翻回当时那份稿子。':'评语和助手理解分开呈现。此页含原话与小型文本原件，分享前请核对。');
+put('foot','共 '+R.length+' 条评语，反例只保留评语　·　以生成时为准');
+put('tip',C?'同一句「倒计时」，放在乘客海报上是反例，放在值班室里却要保留。选一条评语，看当时的取舍。':'评语和助手理解分开呈现。此页含原话与小型文本原件，分享前请核对。');
 $('scope').add(new Option('全部范围',''));for(const sc of new Set(R.map(x=>x.scope)))$('scope').add(new Option(sc,sc));
 function locate(id){selected=id;$('scope').value='';$('find').value='';$('history').checked=!active(R.find(x=>x.id===id));draw();$('source').open=true;$('ledger').scrollIntoView();if(innerWidth<=770)$('card').scrollIntoView()}
 function draw(){
@@ -66,10 +66,10 @@ $('via').replaceChildren();
 for(const x of R){const orig=(r.via||[]).includes(x.id),linked=(x.via||[]).includes(r.id);
  if(orig||linked){const z=button('via',(orig?'借自　':'后来被借用　')+x.file+(active(x)?'':'（旧记录）')+' ↗',()=>locate(x.id));z.className='action';z.style.cssText='overflow-wrap:anywhere;margin-bottom:6px;text-align:left;display:block'}}
 put('status',r.scope+'　/　'+d.kinds[r.kind]+(r.replaced_by?' · 已更替':''));put('time',r.id);put('quote',r.quote);
-put('file',r.file+(r.at?'　·　'+r.at:'')+'　/　'+r.size+' B');put('understood',r.reading?'助手理解　'+r.reading:'未另作解读');
+put('file',(r.withheld?'原稿未附':r.file)+(r.at?'　·　'+r.at:'')+'　/　'+r.size+' B');put('understood',r.reading?'助手理解　'+r.reading:'未另作解读');
 const link=r.replaced_by||r.replaces;$('related').hidden=!link;put('related',r.replaced_by?'查看后来的决定 →':'← 上一份决定是什么');$('related').onclick=()=>locate(link);
-put('raw',d.texts[r.sha256]??('此页未嵌入这份原件。请在原项目运行 afterwork take '+r.id+' --to 新文件名'));
-put('sum','SHA-256　'+r.sha256+'\n'+r.created);$('map').hidden=!(C&&r.file==='drafts/旧地图.svg');if(!$('map').hidden)$('map').src='data:image/svg+xml;base64,'+d.map;
+put('raw',r.withheld?'这份原稿不参与交接，仅保留评语。':d.texts[r.sha256]??('此页未嵌入这份原件。请在原项目运行 afterwork take '+r.id+' --to 新文件名'));
+put('sum',(r.sha256?'SHA-256　'+r.sha256:'只保存评语')+'\n'+r.created);$('map').hidden=!(C&&r.file==='drafts/旧地图.svg');if(!$('map').hidden)$('map').src='data:image/svg+xml;base64,'+d.map;
 put('pack',R.filter(x=>active(x)&&x.scope===r.scope).map(x=>[x.id,d.kinds[x.kind],x.quote,x.file,x.at].filter(Boolean).join(' · ')).join('\n\n')||'没有仍生效的记录。');
 }
 $('scope').onchange=$('find').oninput=$('history').onchange=draw;draw();

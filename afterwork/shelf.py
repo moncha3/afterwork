@@ -12,7 +12,7 @@ def browse(book, query="", history=False, offset=0, limit=60, titles=False):
         raise Problem("titles 和 history 应为布尔值")
     rows = []
     term = query.strip().casefold()
-    all_entries = book.entries(history=True)
+    all_entries = book.context(history=True)
     citations = {}
     for item in all_entries:
         if item["replaced_by"] or item["kind"] == "retire":
@@ -24,6 +24,8 @@ def browse(book, query="", history=False, offset=0, limit=60, titles=False):
             continue
         # A note may have no authored guide. Keep any fallback explicitly attributable.
         card = {k: r[k] for k in ("id", "file", "scope", "kind", "size")}
+        if "withheld" in r:
+            card["withheld"] = r["withheld"]
         hint = r.get("hint", "")
         if citations.get(r["id"]):
             card["cited_by_active"] = citations[r["id"]]
@@ -52,7 +54,7 @@ def fetch(book, keys, history=False):
         or not all(isinstance(k, str) and ID.fullmatch(k) for k in keys)
     ):
         raise Problem("请给出 1 到 64 个本项目的完整手记编号")
-    before = {row["id"]: row for row in book.entries(history=history)}
+    before = {row["id"]: row for row in book.context(history=history)}
     wanted = list(dict.fromkeys(keys))
     if any(k not in before for k in wanted):
         raise Problem("记录不存在或已经变更，请刷新目录。查旧记录需指定 history")
@@ -77,7 +79,9 @@ def fetch(book, keys, history=False):
         }
         if r.get("via"):
             item["via"] = r["via"]
-        if r["size"] > MAX_TEXT:
+        if "withheld" in r:
+            item["withheld"] = r["withheld"]
+        elif r["size"] > MAX_TEXT:
             item["deferred"] = "large"
         elif used + r["size"] > MAX_TEXT:
             item["deferred"] = "budget"
@@ -89,7 +93,7 @@ def fetch(book, keys, history=False):
                 item["text"] = result["text"]
                 used += r["size"]
         sources.append(item)
-    current = {row["id"]: row for row in book.entries(history=history)}
+    current = {row["id"]: row for row in book.context(history=history)}
     if any(current.get(k) != before[k] for k in wanted):
         raise Problem("调阅期间手记有变，请重新选择")
     return {"sources": sources, "source_bytes": used}

@@ -31,6 +31,18 @@ The demo creates a temporary project. A hidden review blocks the first move. A p
 
 [Detailed commands, cache policy and blind spots](docs/cli.md#existing-projects)
 
+## Keep a lesson without keeping the draft
+
+From the project root, use an Afterwork executable outside the project. The following records a review without opening or copying a source file.
+
+```sh
+AW=/absolute/path/to/afterwork/aw
+printf '%s' 'Cut the extra pause after the last line.' | "$AW" note ending avoid --quote -
+"$AW" handoff ending
+```
+
+The quote travels with the project review. Its original byte count is zero. Rejected drafts with snapshots are also withheld from ordinary reference tools, including identical copies recorded in the same notebook. Explicit local recovery of a saved snapshot is separate. See [reference rules](docs/cli.md#reference-rules) and [Markdown archive folders](docs/library.md#archive-folders).
+
 ## Try a handoff
 
 Already using Markdown to explain why a version was kept? The optional offline reader bundles linked pages with their original images. In this fictional example, a dispatcher needs a live countdown but a printed poster would go stale. Run these commands from the checkout.

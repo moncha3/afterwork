@@ -9,11 +9,11 @@ from .notebook import KINDS, Notebook
 
 COMMANDS = {
     "browse": "浏览文件名和导读，按需检索",
-    "fetch": "按编号一次调阅多份原件",
+    "fetch": "按编号调阅评语和可供参考的原件",
     "handoff": "读取指定范围的当前原话和小型原件",
-    "note": "记下一条评语和原件快照",
+    "note": "记下评语，反例可不附原稿",
     "recall": "列出范围或查该范围原话",
-    "read": "校验并读取一条手记的原件",
+    "read": "查看评语及可供参考的原件",
     "take": "把原件恢复到新文件",
     "check": "从标准输入复查反例原文",
     "book": "查看离线项目手记",
@@ -49,7 +49,7 @@ def register(sub):
                 "--via", action="append", default=[], help="实际借用的记录编号，可重复指定"
             )
             s.add_argument("--quote", required=True, help="评审原话，- 表示从标准输入读取")
-            s.add_argument("--file", help="项目内文件；配合 --job 时填写任务内已登记的路径")
+            s.add_argument("--file", help="项目内文件；配合 --job 时填已登记的路径。反例可省略")
             s.add_argument("--at", default="", help="局部位置或时间点")
             s.add_argument("--reading", default="", help="可选，助手的理解")
             s.add_argument("--replaces", default="", help="明确取代的同范围记录编号")

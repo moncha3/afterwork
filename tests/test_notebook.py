@@ -61,7 +61,9 @@ class NotebookTests(unittest.TestCase):
         self.book.note("封面", "retire", "这次撤销限制", replaces=new)
         self.assertFalse(self.book.entries())
         self.assertFalse(self.book.check("封面", "样稿字样")["matches"])
-        self.assertEqual(self.book.read(new)["text"], "雨停了")
+        self.assertIsNone(self.book.read(new)["text"])
+        self.book.take(new, self.root / "recovered")
+        self.assertEqual((self.root / "recovered").read_text(), "雨停了")
 
     def test_duplicate_evidence_and_bounded_scope(self):
         k = self.note()
@@ -106,7 +108,9 @@ class NotebookTests(unittest.TestCase):
         b, ids = seed(self.root)
         key = b.recall("乘客海报")["records"][0]["id"]
         self.assertEqual(b.read(key)["record"]["kind"], "avoid")
-        original = b.read(key)["text"]
+        self.assertIsNone(b.read(key)["text"])
+        b.take(key, self.root / "before")
+        original = (self.root / "before").read_text()
         path = b.home / ids[0] / "recycle.zip"
         self.assertTrue(path.exists())
         with patch(
@@ -217,8 +221,12 @@ class NotebookTests(unittest.TestCase):
             "倒计时",
             body="不要倒计时",
         )
-        self.assertEqual(call("read", ans["id"])["text"], "雨停了")
-        self.assertEqual(call("handoff", "路牌")["source_bytes"], 9)
+        self.assertIsNone(call("read", ans["id"])["text"])
+        package = call("handoff", "路牌")
+        self.assertEqual(package["source_bytes"], 0)
+        self.assertEqual(package["records"][0]["quote"], "不要倒计时")
+        self.assertEqual(package["records"][0]["withheld"], "rejected")
+        self.assertNotIn("雨停了", str(package))
         self.assertEqual(
             call("check", "路牌", body="倒计时", status=2)["matches"][0]["id"], ans["id"]
         )

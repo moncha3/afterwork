@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 from . import jobs, vault
 from .jobs import Problem
+from .references import archived
 
 MIB = 1024**2
 MAX_TOTAL = 48 * MIB
@@ -66,7 +67,7 @@ def _slug(title):
     )
 
 
-def _parse(name, text):
+def _parse(name, text, *, legacy=False):
     blocks = []
     links = []
     seen = set()
@@ -128,6 +129,9 @@ def _parse(name, text):
             if not loc:
                 continue
             path, fragment = loc
+            if not legacy and archived(path):
+                # Keep the authored page intact but never queue the destination.
+                continue
             if Path(path).suffix.lower() not in {".md", *IMAGE}:
                 raise Problem(f"{name}:{line} · unsupported local attachment: {path}")
             if len(links) >= MAX_LINKS:
@@ -164,7 +168,7 @@ def _is_image(ext, raw):
 
 
 class Library:
-    def __init__(self, project, entry="README.md"):
+    def __init__(self, project, entry="README.md", *, _legacy=False):
         self.root = Path(project).expanduser().resolve(strict=True)
         if not self.root.is_dir() or self.root == Path("/") or self.root == Path.home():
             raise Problem("choose a specific project")
@@ -174,13 +178,15 @@ class Library:
             or any(s.startswith(".") or ":" in s for s in entry.split("/"))
         ):
             raise Problem("choose a visible, relative .md entry")
+        if not _legacy and archived((self.root / entry).as_posix()):
+            raise Problem("an archive cannot be a reference library entry")
         self.entry = entry
         self.pages = {}
         self.content = {}
         self.issues = []
-        self._load()
+        self._load(_legacy)
 
-    def _load(self):
+    def _load(self, legacy):
         queue = deque([self.entry])
         visited = set()
         size = links = 0
@@ -197,7 +203,7 @@ class Library:
                     self.root / name, min(MAX_TOTAL - size, MIB if ext == ".md" else 12 * MIB)
                 )
                 if ext == ".md":
-                    page = _parse(name, raw.decode("utf-8-sig"))
+                    page = _parse(name, raw.decode("utf-8-sig"), legacy=legacy)
                     links += len(page["links"])
                     if links > MAX_LINKS:
                         raise Problem("too many links")
@@ -326,7 +332,12 @@ def verify(target):
     manifest = json.loads(_read(root / MANIFEST, MIB), object_pairs_hook=vault._unique)
     if not isinstance(manifest, dict) or manifest.get("version") != 1:
         raise Problem("invalid manifest")
-    data = Library(root / "files", manifest["entry"])
+    # Earlier portable editions may legitimately include archived pages. Only verify
+    # their bytes, never expose this compatibility path as a query or MCP option.
+    recorded = manifest.get("files")
+    if not isinstance(recorded, dict) or not isinstance(manifest.get("entry"), str):
+        raise Problem("invalid manifest")
+    data = Library(root / "files", manifest["entry"], _legacy=any(archived(p) for p in recorded))
     if data.issues or data.digests != manifest.get("files"):
         raise Problem("library differs from manifest")
     html = root / "index.html"

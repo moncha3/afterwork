@@ -16,12 +16,14 @@ LIMIT = 8 * 1024**2
 
 
 def render(book, dest=None, show=False, *, crossing=None):
-    entries = book.entries(history=True)
+    entries = book.context(history=True)
     if not entries:
         raise jobs.Problem("这个项目还没有手记")
     remaining = LIMIT
     sources = {}
     for item in reversed(entries):
+        if "withheld" in item:
+            continue
         key = item["sha256"]
         if key in sources:
             continue
@@ -36,6 +38,8 @@ def render(book, dest=None, show=False, *, crossing=None):
             if "\x00" not in content:
                 remaining -= item["size"]
                 sources[key] = content
+    if entries != book.context(history=True):
+        raise jobs.Problem("生成手记时取舍发生变化，请重新核对")
     payload = {
         "name": book.project.name,
         "records": entries,

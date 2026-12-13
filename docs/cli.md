@@ -67,8 +67,26 @@ printf '%s' 'Try a tide line on one proof.' | "$AW" note poster try --file notes
 "$AW" book --open
 ```
 
-Use `fetch ID [ID ...]` for several records or `read ID` for one. `take ID --to PATH` recovers a verified original. Transactions never rewrite earlier notes. Use `--replaces ID` on a new decision in the same scope to supersede it, or `note SCOPE retire --quote - --replaces ID` to withdraw it. Withdrawal keeps history. The file blob store is long-lived and has no per-record erasure interface.
+Use `fetch ID [ID ...]` for several records or `read ID` for one. `take ID --to PATH` recovers a verified original if one was saved. Transactions never rewrite earlier notes. Use `--replaces ID` on a new decision in the same scope to supersede it, or `note SCOPE retire --quote - --replaces ID` to withdraw it. Withdrawal keeps history. The file blob store is long-lived and has no per-record erasure interface.
 
 A note can describe an adopted choice (`use`), rejected treatment (`avoid`), undecided trial (`try`) or partial reuse (`borrow`). Optional `--reading` keeps the assistant's interpretation separate. `--via ID` links an actual reuse to earlier material. If you specify a watch phrase for an avoid note, `check SCOPE < proposed.txt` can flag the literal text. A clean check is no guarantee of semantic agreement.
 
 This notebook is keyed to the project path and directory identity on one machine. It is separate from the portable [Markdown library](library.md). Use the task server `mcp --project DIR` for job operations and opt in to sharing notebook tools with `--notes`. The read-only library server uses `library --project DIR --mcp`.
+
+## Reference rules
+
+From version 0.8, omit `--file` on an `avoid` note to save the feedback without capturing a file. Source bytes are zero. There is no snapshot for `take` to recover. A file given explicitly at note creation still creates a local snapshot. Previously stored files and existing exports are unchanged.
+
+In `handoff`, `read`, `fetch`, the notebook reader and associated MCP tools, the following records show review information without embedding the source. The `withheld` field distinguishes these cases from a `deferred` large or binary attachment.
+
+| Reason | What the record represents |
+| --- | --- |
+| `quote-only` | No original was attached. |
+| `rejected` | An explicit rejection. |
+| `archive` | A file recorded under an [archive directory](library.md#archive-folders). |
+| `history` | A superseded decision or its withdrawal. |
+| `same-content` | A recorded file identical to an active rejection or archived source in this notebook, even in a different scope. |
+
+Quotes retain their individual scopes. A byte match withholds the original without overriding another review. A replacement or withdrawal can change eligibility for future handoffs. The filter does not infer similarity from a rewrite or a new encoding. A quote is shown verbatim, so keep unwanted passages out of it. The notebook and Markdown library are separate collections with separate filters.
+
+For deliberate local recovery of previously saved evidence, `take` still validates and writes the selected bytes to a fresh path. MCP does not expose this operation. These filters do not erase existing data or limit a client with independent shell or filesystem access.

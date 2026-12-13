@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import jobs, vault
 from .jobs import Problem
+from .references import for_context
 
 KINDS = {"use": "采用", "avoid": "反例", "try": "试做未定", "borrow": "局部借用", "retire": "撤回"}
 ID = re.compile(r"[a-f0-9]{16}")
@@ -144,7 +145,8 @@ class Notebook:
             raise Problem("请给出完整的被替代编号")
         if kind == "retire" and (not replaces or file is not None):
             raise Problem("撤回时指向旧记录即可，不附新文件")
-        if kind != "retire" and not jobs.valid(file):
+        quote_only = kind == "avoid" and file is None
+        if kind != "retire" and not quote_only and not jobs.valid(file):
             raise Problem("请给出一个相对原件路径")
         with self._open(write=True) as notes:
             if len(notes) >= MAX_RECORDS:
@@ -159,7 +161,9 @@ class Notebook:
                 raise Problem("只可替代同一范围内仍有效的一条记录")
             if kind in ("try", "borrow") and old and old["kind"] in ("use", "avoid"):
                 raise Problem("试做或借用不能覆盖正式取舍，请另记或先明确撤回")
-            if kind == "retire":
+            if quote_only:
+                source, size, digest, job_id = "", 0, None, None
+            elif kind == "retire":
                 source, size, digest, job_id = old["file"], old["size"], old["sha256"], old["job"]
             else:
                 source = file
@@ -234,19 +238,40 @@ class Notebook:
                 and (history or (not r["replaced_by"] and r["kind"] != "retire"))
             ]
 
+    def context(self, scope=None, history=False):
+        if scope is not None:
+            _field(scope, "scope", 100, required=True)
+        if type(history) is not bool:
+            raise Problem("history 应为布尔值")
+        return [
+            row
+            for row in for_context(self.entries(history=history))
+            if scope is None or row["scope"] == scope.strip()
+        ]
+
     def recall(self, scope=None, history=False):
-        records = self.entries(scope, history)
+        records = self.context(scope, history)
         if scope is None:
             counts = {}
             for r in records:
                 counts[r["scope"]] = counts.get(r["scope"], 0) + 1
             return {"scopes": counts, "history": history}
         # The assistant's reading is deliberately absent until an explicit read.
-        fields = ("id", "kind", "quote", "at", "file", "size", "replaces", "replaced_by")
+        fields = (
+            "id",
+            "kind",
+            "quote",
+            "at",
+            "file",
+            "size",
+            "replaces",
+            "replaced_by",
+            "withheld",
+        )
         return {
             "scope": scope,
             "history": history,
-            "records": [{k: r[k] for k in fields} for r in records],
+            "records": [{k: r[k] for k in fields if k in r} for r in records],
         }
 
     def _one(self, key):
@@ -257,13 +282,32 @@ class Notebook:
         raise Problem("本项目未找到这条手记")
 
     def _copy(self, row, out):
+        if not row["sha256"]:
+            raise Problem("这条评语没有保存原稿")
         path = self.folder / (row["sha256"] + ".blob")
         with vault._reader(path) as (stream, info):
             if info.st_size != row["size"] or jobs.hash_stream(stream, out) != row["sha256"]:
                 raise Problem("原件快照与手记不符，请检查 " + row["id"])
 
     def read(self, key):
-        return self._evidence(self._one(key))
+        def current():
+            for item in self.context(history=True):
+                if item["id"] == key:
+                    return item
+            raise Problem("本项目未找到这条手记")
+
+        row = current()
+        if "withheld" in row:
+            return {
+                "record": row,
+                "text": None,
+                "verified": False,
+                "notice": "只交接评语，不提供这份原稿。",
+            }
+        result = self._evidence(row)
+        if row != current():
+            raise Problem("读取时手记有变化，请重新核对")
+        return result
 
     def _evidence(self, row):
         buf = io.BytesIO() if row["size"] <= MAX_TEXT else None
@@ -285,6 +329,8 @@ class Notebook:
 
     def take(self, key, target):
         row = self._one(key)
+        if not row["sha256"]:
+            raise Problem("这条评语没有保存原稿")
         target = Path(target).absolute()
         vault._directory(target.parent, outside=self.home.lstat())
         with vault._stage(target) as (out, _):
@@ -323,17 +369,19 @@ class Notebook:
         wanted = list(
             dict.fromkeys(_field(v, "scope", 100, required=True).strip() for v in scopes)
         )
-        records = [r for r in self.entries() if r["scope"] in wanted]
+        records = [r for r in self.context() if r["scope"] in wanted]
         missing = [s for s in wanted if not any(r["scope"] == s for r in records)]
-        fields = ("id", "scope", "kind", "file", "quote", "at", "replaces")
+        fields = ("id", "scope", "kind", "file", "quote", "at", "replaces", "withheld")
         result = {
-            "records": [{k: r[k] for k in fields if r[k]} for r in records],
+            "records": [{k: r[k] for k in fields if r.get(k)} for r in records],
             "missing_scopes": missing,
             "originals": {},
             "deferred": [],
         }
         used = 0
         for r in sorted(records, key=lambda x: x["size"]):
+            if "withheld" in r:
+                continue
             if r["size"] > budget - used:
                 result["deferred"].append(r["id"])
                 continue
@@ -345,6 +393,6 @@ class Notebook:
             used += r["size"]
         result["source_bytes"] = used
         # Do not silently deliver stale evidence if an edit arrived mid-read.
-        if records != [r for r in self.entries() if r["scope"] in wanted]:
+        if records != [r for r in self.context() if r["scope"] in wanted]:
             raise Problem("交接时手记有变化，请重新读取")
         return result

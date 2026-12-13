@@ -110,7 +110,12 @@ class ShelfTests(unittest.TestCase):
         with patch.object(self.book, "_evidence", side_effect=replace):
             self.assertRaises(Problem, fetch, self.book, [k])
         next(self.book.folder.glob("*.blob")).write_text("damage")
-        self.assertRaises(Problem, fetch, self.book, [k], history=True)
+        # Old decisions are quote-only. Damaged bytes still block explicit recovery
+        # and any attempt to read the current entry with that same blob.
+        self.assertEqual(fetch(self.book, [k], history=True)["sources"][0]["withheld"], "history")
+        self.assertRaises(Problem, self.book.take, k, self.root / "copy")
+        current = self.book.entries()[0]["id"]
+        self.assertRaises(Problem, fetch, self.book, [current], history=True)
 
     def test_mcp_scoped_tools(self):
         k = self.save(hint="看看")
