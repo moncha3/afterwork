@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "afterwork",
+  "owner": {
+    "name": "moncha3",
+    "url": "https://github.com/moncha3"
+  },
+  "metadata": {
+    "description": "Clean up after AI work. Verify a copy, check for references, park it and undo it. Never deletes.",
+    "version": "0.11.0"
+  },
+  "plugins": [
+    {
+      "name": "afterwork",
+      "description": "Clean up after AI work. Verify a copy, check for references, park it and undo it. Never deletes.",
+      "version": "0.11.0",
+      "source": "./"
+    }
+  ]
+}

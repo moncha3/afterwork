@@ -12,6 +12,8 @@ python3 -B tools/build.py ./afterwork.pyz
 python3 -I -B ./afterwork.pyz library --project examples/studio --find countdown
 ```
 
+After changing anything under `afterwork/`, run `python3 -B tools/skill.py --write` to rebuild the program bundled in `skills/afterwork/scripts`. A test fails when the bundle and the source differ. When you change a command's behaviour, update `skills/afterwork/SKILL.md` and its references in the same pull request.
+
 Use a fresh output path for each build. Tests create isolated temporary directories. Avoid running examples against your personal store. For changes to file retirement, include a regression test for interrupted work or a late edit and compare bytes after recovery. For retrieval changes, include an unrelated file that should stay private. For documentation changes, try the exact commands in an empty directory or fresh checkout.
 
 Please describe the failure, the fix, what you tested and what still needs checking. Use small pull requests. Do not attach private reviews, original customer files, local paths, credentials or an entire job store. Follow the [security guidance](SECURITY.md) for a sensitive report.

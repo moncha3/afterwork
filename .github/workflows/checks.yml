@@ -1,4 +1,4 @@
-name: Handoff checks
+name: Checks
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -36,3 +36,9 @@ jobs:
           mv "$RUNNER_TEMP/copy" "$RUNNER_TEMP/moved"
           python3 -I -B "$RUNNER_TEMP/afterwork.pyz" library --verify "$RUNNER_TEMP/moved"
           python3 -I -B "$RUNNER_TEMP/afterwork.pyz" library --project "$RUNNER_TEMP/moved/files" --find countdown
+      - name: Run the cleanup demos with the program bundled in the skill
+        run: |
+          python3 -B tools/skill.py
+          python3 -B examples/tidy.py skills/afterwork/scripts/afterwork.pyz
+          python3 -B examples/changes.py skills/afterwork/scripts/afterwork.pyz
+          python3 -B examples/origin.py skills/afterwork/scripts/afterwork.pyz

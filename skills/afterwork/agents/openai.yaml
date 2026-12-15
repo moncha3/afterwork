@@ -1,0 +1,7 @@
+interface:
+  display_name: "Afterwork"
+  short_description: "Verify, park and undo leftovers from AI work"
+  icon_small: "./assets/afterwork-small.svg"
+  icon_large: "./assets/afterwork.svg"
+  brand_color: "#FF6B35"
+  default_prompt: "Use $afterwork to review what this session left behind and park only verified copies."

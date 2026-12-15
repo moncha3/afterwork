@@ -1,8 +1,29 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner-light.svg" alt="Afterwork 收工：AI 干完活，核对过的副本才收起来，随时能撤销，从不删除。" width="100%">
+  </picture>
+</p>
+
 # 收工 · Afterwork
 
-[English](README.md) · [现有手记](docs/library.md) · [项目评语](docs/notebook.md) · [文件恢复](docs/use.md) · [接入助手](docs/agents.md)
+[English](README.md) · [安装技能](#装进助手) · [现有手记](docs/library.md) · [项目评语](docs/notebook.md) · [文件恢复](docs/use.md) · [接入助手](docs/agents.md)
 
 **AI 干完活，把能核实的副本收起来，给下一位留个能用的项目。**
+
+## 装进助手
+
+```sh
+npx skills add moncha3/afterwork
+```
+
+[skills 命令行](https://skills.sh)会把技能装进 Claude Code、Codex、Cursor、Gemini CLI 等支持 [Agent Skills](https://agentskills.io) 格式的助手。装好以后对助手说一句「收工」。它先只读扫描，列出内容重复的文件和带缓存标记的目录，问你留哪一份。逐个文件核对、查过引用之后，才把通过的那份收进私有区，并把撤销编号交给你。整套流程不删除文件。
+
+- **Claude Code 插件。** 依次输入 `/plugin marketplace add moncha3/afterwork` 和 `/plugin install afterwork@afterwork`。
+- **手动安装。** 把仓库里的 `skills/afterwork` 整个目录复制到助手的技能目录，例如 `~/.claude/skills/afterwork` 或 `~/.codex/skills/afterwork`。
+- **只用命令行。** 克隆仓库后直接运行 `./aw`，下文每一节都可以照着试。
+
+技能自带主程序，只需要 Python 3.9 及以上，不联网、不调用模型。助手照着[技能说明](skills/afterwork/SKILL.md)和[保证与盲区](skills/afterwork/references/safety.md)做事，这两份目前是英文。
 
 为了验收，助手把发布包解压了两次。看着一模一样，可其中一份多了张手写评语，启动脚本还在读另一份里的图。哪份能收走？先让 Afterwork 把差异找出来。
 

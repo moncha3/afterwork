@@ -1,110 +1,182 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner-light.svg" alt="Afterwork. Clean up after AI work. Verified, reversible, never deletes." width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/moncha3/afterwork/actions/workflows/checks.yml"><img src="https://github.com/moncha3/afterwork/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+  <a href="https://github.com/moncha3/afterwork/releases/latest"><img src="https://img.shields.io/github/v/release/moncha3/afterwork?label=release&color=101418" alt="Latest release"></a>
+  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent%20Skills-compatible-FF6B35" alt="Agent Skills compatible"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-101418" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#what-the-skill-does">What it does</a> ·
+  <a href="#how-it-stays-safe">Safety</a> ·
+  <a href="docs/tour.md">Guided tour</a>
+</p>
+
 # Afterwork
 
-[简体中文](README.zh-CN.md) · [Quick start](#try-a-cleanup) · [Read-only MCP](#give-an-agent-the-same-evidence) · [Contributing](CONTRIBUTING.md)
+An agent unpacks a release to test it. The test folder looks disposable. But someone
+left a review in a hidden file, and a launch script still reads one of its assets.
 
-**Clean up after AI work, one verified copy at a time.**
+Afterwork is an [Agent Skill](https://agentskills.io) and a local CLI that settles the
+question with evidence. It checks a leftover byte for byte against the copy you are
+keeping, searches the project for anything that still refers to it, and stops when the
+evidence disagrees. What passes is parked, never deleted, and comes back with one
+command.
 
-An agent unpacked a release to test it. The test folder looks disposable. But someone left a review in a hidden file, or a launch script still reads one of its assets. Afterwork checks a folder against the copy you want to keep, looks for references, and stops when the evidence disagrees. You can undo a move even if the other copy disappears.
+## Install
 
-## See what changed during a task
+```sh
+npx skills add moncha3/afterwork
+```
 
-Run `python3 -B examples/changes.py` from the checkout. A shell script renames an image, edits a review and leaves a temporary file. The comparison happens automatically, even when the script knows nothing about Afterwork. The new file stays where it was created.
+The [skills CLI](https://skills.sh) installs into Claude Code, Codex, Cursor, Gemini CLI
+and other agents that read the Agent Skills format. Then ask your agent to wrap up:
 
-From a real project, start your usual command through `/path/to/aw run --plain -- your-command`. Run `/path/to/aw changes` for the most recent comparison. An optional [project hook for Codex](docs/changes.md#codex) performs the same check at turn boundaries. Both workflows can run without an agent prompt or persistent service. [Scope and privacy](docs/changes.md)
+> Wrap up. Check what this session left behind before anything is removed.
 
-## Close a stage when you choose
+<details>
+<summary><b>Claude Code plugin</b></summary>
 
-With trusted Codex hooks, send `afterwork close` or `收工` on its own to review the current stage. Ordinary turns stay quiet. Only unresolved items or incomplete checks add a short summary to the existing request. Keep chatting to start another stage. Files stay in place by default. Run `python3 -B examples/stages.py` offline or see [stage reviews and optional cache parking](docs/stages.md).
+```
+/plugin marketplace add moncha3/afterwork
+/plugin install afterwork@afterwork
+```
 
-## Ask about one file
+</details>
 
-`python3 -B examples/origin.py` shows an ordinary shell command and a program that identifies its output when it writes it. Use `aw run --quiet -- your-command` to avoid routine wrapper output and prompt injection, then `aw origin path/to/file` only when needed. The result distinguishes a producer declaration from an observation during a task. Neither grants permission to delete. See [timing, metadata and opt-out](docs/origin.md).
+<details>
+<summary><b>Manual install</b></summary>
 
-## Try a cleanup
+Copy the `skills/afterwork` folder into your agent's skills directory, for example
+`~/.claude/skills/afterwork` or `~/.codex/skills/afterwork`.
 
-Use Python 3.9+ on macOS or Linux. The CLI runs locally using the standard library. No account, model or installation is required.
+```sh
+git clone https://github.com/moncha3/afterwork.git
+cp -R afterwork/skills/afterwork ~/.claude/skills/afterwork
+```
+
+</details>
+
+<details>
+<summary><b>CLI only</b></summary>
 
 ```sh
 git clone https://github.com/moncha3/afterwork.git
 cd afterwork
-python3 -B examples/tidy.py
-./aw tidy --project /path/to/project
+python3 -B examples/tidy.py              # offline demo in a temporary project
+./aw tidy --project /path/to/project     # read-only scan of your own project
 ```
 
-The demo creates a temporary project. A hidden review blocks the first move. A packaging script excludes the test export on line 2 but reads from it on line 3. Afterwork identifies line 3 without running the script. The demo then shows a successful move and recovery. Replace the last path with your project to scan it read-only.
+</details>
 
-- **Inspect.** Duplicate groups and tagged caches are leads. Afterwork never chooses which copy to keep.
-- **Review one path.** From your project root, use `/path/to/aw tidy test-export --against delivery`. Every file in the candidate must match by relative path, SHA-256 and executable bits. Tracked files and detected references stop the move.
-- **Park and undo.** Review the result. Repeat the same command with `--apply TOKEN` to move the original into a private store on the same volume. Run your normal checks. Use `tidy --parked` to find its key and `undo KEY` to put it back. This keeps the original bytes on disk.
+Afterwork needs Python 3.9+ on macOS or Linux. It uses only the standard library and
+runs locally. There is no account, no network request and no model call.
 
-[Detailed commands, cache policy and blind spots](docs/cli.md#existing-projects)
+## What the skill does
 
-## Keep a lesson without keeping the draft
+| You say | Your agent does |
+| --- | --- |
+| "Wrap up" · "收工" | Scans for identical files and tagged caches, lists them as leads, and asks which copy stays. |
+| "Can `test-export` go?" | Verifies every file against the keeper, checks Git and searches for references. Reports the exact file and line when something blocks. |
+| "Go ahead" | Parks the verified path in a private store and hands you an undo key. Runs your checks. |
+| "Put it back" | Restores the original to its path. Never overwrites a newer file. |
+| "What did that command change?" | Compares file metadata before and after: added, modified, replaced, missing, possibly moved. |
+| "Where did this file come from?" | Reports whether a program declared it, a run observed it, or nothing is known. |
 
-From the project root, use an Afterwork executable outside the project. The following records a review without opening or copying a source file.
+The whole exchange, in three commands:
 
-```sh
-AW=/absolute/path/to/afterwork/aw
-printf '%s' 'Cut the extra pause after the last line.' | "$AW" note ending avoid --quote -
-"$AW" handoff ending
+```console
+$ aw tidy test-export --against delivery
+{ "state": "preview", "snapshot": { "files": 1, "bytes": 12 }, "token": "9f6838cb60bdae4539794df5" }
+
+$ aw tidy test-export --against delivery --apply 9f6838cb60bdae4539794df5
+{ "state": "parked", "undo": "73ecc76641927ab3ad0c" }
+
+$ aw undo 73ecc76641927ab3ad0c
+{ "state": "restored" }
 ```
 
-The quote travels with the project review. Its original byte count is zero. Rejected drafts with snapshots are also withheld from ordinary reference tools, including identical copies recorded in the same notebook. Explicit local recovery of a saved snapshot is separate. See [reference rules](docs/cli.md#reference-rules) and [Markdown archive folders](docs/library.md#archive-folders).
+And when the evidence disagrees:
 
-## Try a handoff
-
-Already using Markdown to explain why a version was kept? The optional offline reader bundles linked pages with their original images. In this fictional example, a dispatcher needs a live countdown but a printed poster would go stale. Run these commands from the checkout.
-
-```sh
-./aw library --project examples/studio --find countdown
-./aw library --project examples/studio --to ferry-handoff
-./aw library --verify ferry-handoff
+```console
+$ aw tidy test-export --against delivery
+Afterwork · 仍有同名引用，请核对 · build.sh:1
 ```
 
-Open `ferry-handoff/index.html`. Search for “countdown”, then follow the link to the illustration. The page works offline. Move the entire folder to another location, then run the last command with the new path. The sample includes three Markdown files, two images and a SHA-256 manifest. The original files under `files/` can be opened without Afterwork.
+`build.sh` line 1 still reads the folder. Nothing moves. Output above is abridged.
+Messages are in Chinese and the skill teaches agents to relay them in your language.
 
-Try this against a directory of linked Markdown notes you already own. Start with `./aw library --project /path/to/notes` to inspect the selection. It starts at README.md by default. Use `--entry review/index.md` for a different entry point. Editing the source and running the command again picks up changes. An exported copy stays fixed.
+## How it stays safe
 
-![Offline reader showing the ferry design, review quote and original artwork](docs/studio.png)
+| Guarantee | How it is enforced |
+| --- | --- |
+| **Nothing is deleted.** | A move is one same-volume rename into a private store. Parked originals never expire. |
+| **A copy is proven, not assumed.** | Every entry must match the keeper by relative path, SHA-256 and executable bit, hidden files included. |
+| **References stop the move.** | Remaining project text is searched for the path. Python is parsed, never imported or run. |
+| **Tracked files are off limits.** | Anything Git tracks is refused. |
+| **Stale evidence is refused.** | Apply repeats the full review and compares it with the preview token. |
+| **Undo is exact.** | Recovery checks the receipt and never overwrites a file created since. |
+| **Your choices stay yours.** | Afterwork never picks which copy to keep and never infers intent from a name. |
 
-## Give an agent the same evidence
+These are checked by [220+ tests](tests) on Python 3.9, 3.12 and 3.14 across macOS and
+Linux on [every push](https://github.com/moncha3/afterwork/actions/workflows/checks.yml).
+Static checks have blind spots, and the skill tells agents to say so. Read
+[guarantees and blind spots](skills/afterwork/references/safety.md) before trusting it
+with a project that matters.
 
-Ask “Where is the countdown still approved?” A client can look up one phrase, read a whole page or request a single reference image. It can also skip retrieval. The program never assigns a preference based on how often something was opened.
+## More in the box
 
-```sh
-./aw library --project examples/studio --read notes/clock.md
-./aw library --project examples/studio --mcp
-```
+The CLI does more than the skill exposes. Each piece is optional and local.
 
-The second command starts a read-only stdio server. A client launches it with a configuration like this one.
-
-```json
-{
-  "command": "/absolute/path/to/afterwork/aw",
-  "args": ["library", "--project", "/absolute/path/to/notes", "--mcp"]
-}
-```
-
-| Tool | Example request | Result |
+| Tool | Use it to | Guide |
 | --- | --- | --- |
-| `afterwork_library` | `{}` | Linked pages and counts |
-| `afterwork_library` | `{"find":"countdown"}` | Matching lines with page, type and line number |
-| `afterwork_library` | `{"read":"notes/clock.md"}` | Source text, links, backlinks and hash |
-| `afterwork_image` | `{"path":"prints/map.png"}` | One linked picture |
+| `aw tidy` · `aw undo` | Verify, park and restore one path at a time | [CLI](docs/cli.md#existing-projects) |
+| `aw run` · `aw changes` | Compare a project around any command | [Changes](docs/changes.md) |
+| `aw origin` | Ask where one file came from | [Origins](docs/origin.md) |
+| `aw review` | Close a stage of a long Codex conversation without ending it | [Stages](docs/stages.md) |
+| `aw library` | Search linked Markdown notes, export an offline reader, serve them read-only over MCP | [Library](docs/library.md) |
+| `aw note` · `aw handoff` | Keep a review quote without keeping the rejected draft | [Notebook](docs/notebook.md) |
 
-The server sees a snapshot of the linked collection at startup. Restart it to read edits. It exposes no job, write, shell or deletion tools. An attached AI client may send the results to its provider. [Scope and limitations](docs/library.md)
+New here? The [guided tour](docs/tour.md) walks through each one with runnable examples.
 
-## What happens while an agent works?
+## Repository layout
 
-There are two optional workflows alongside the Markdown reader.
+```
+skills/afterwork/     the Agent Skill: SKILL.md, references, bundled program
+afterwork/            Python package, standard library only
+docs/                 guides for each command
+examples/             offline demos that run in temporary directories
+tests/                unit and end-to-end tests
+tools/                build the standalone program and sync the skill bundle
+```
 
-- **Record a decision.** `./aw sample --open` runs two local jobs with fictional materials and records the original versions behind review quotes. Use `note` to capture a file with its feedback, `browse` to inspect the catalog, `fetch` to retrieve selected originals and `book` to make an offline reader. A draft, a rejection and an adopted change have distinct states. [Notebook guide](docs/notebook.md) · [CLI examples](docs/cli.md)
-- **Collect scratch files.** `./aw demo --open` creates and closes a sample job. Two temporary proofs start out identical. Somebody draws two gulls on one. The edited file stays where it is. The untouched registered copy moves to a recoverable archive. [File lifecycle](docs/cli.md#task-files)
-
-For a standalone script, build a Python zipapp into a fresh file with `python3 -B tools/build.py ./afterwork.pyz`. A Python interpreter is still required. The command-line help, job receipts and some detailed guides are in Chinese. The library reader supports English and Chinese.
+The program bundled in the skill is built from `afterwork/`. A test fails if the two
+ever differ.
 
 ## Boundaries
 
-Use a trusted local filesystem with hard links and real directories. Automatic job cleanup applies only to registered task files. Moving an existing project path requires a separate, explicit `tidy` preview and apply. Neither MCP server exposes that operation. Static checks have limits, including dynamic resource paths. Snapshots and exports are unencrypted. Review the file list and contents before sharing. Never publish a private store.
+Use a trusted local filesystem with hard links and real directories. Moving an
+existing project path always requires an explicit preview and apply. No MCP server
+exposes that operation. Reference checks cannot see computed paths, binary formats or
+anything outside the project. Snapshots, receipts and exports are unencrypted. Review
+them before sharing and never publish a private store.
 
-This is an early release. [Run the tests](CONTRIBUTING.md) or [report a reproducible handoff failure](https://github.com/moncha3/afterwork/issues/new/choose). [MIT license](LICENSE).
+This is an early release. The command-line help and some guides are in Chinese.
+
+## Contributing
+
+A useful first contribution is a small handoff that failed, reproduced with fictional
+files. See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities through
+[SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

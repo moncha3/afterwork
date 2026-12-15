@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "afterwork",
+  "version": "0.11.0",
+  "description": "Clean up after AI work. Verify a copy, check for references, park it and undo it. Never deletes.",
+  "author": {
+    "name": "moncha3",
+    "url": "https://github.com/moncha3"
+  },
+  "homepage": "https://github.com/moncha3/afterwork",
+  "repository": "https://github.com/moncha3/afterwork",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "cleanup",
+    "workspace",
+    "local-first",
+    "reversible"
+  ]
+}
